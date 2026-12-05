@@ -1,0 +1,89 @@
+import type { Metadata, Viewport } from "next";
+
+import { ChronicleMotion } from "@/components/chronicle-motion";
+import { CommandMenu } from "@/components/command-menu";
+import { DeferRenderScript } from "@/components/defer-render-script";
+import { MenuScript } from "@/components/menu-script";
+import { SiteFooter } from "@/components/site-footer";
+import { OffscreenPause } from "@/components/offscreen-pause";
+import { ShadowStrike } from "@/components/shadow-strike";
+import { TerminalDock } from "@/components/terminal-dock";
+import { SiteHeader } from "@/components/site-header";
+import { ThemeScript } from "@/components/theme";
+import { JsonLd } from "@/components/ui";
+import { replays } from "@/content/gaming";
+import { site } from "@/content/site";
+import { siteGraph } from "@/lib/schema";
+
+import { displayFace, displayFaceLight, GeistMono, GeistSans } from "./fonts";
+import "./globals.css";
+import "./gaming.css";
+import "./chronicle.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.brand} — League of Legends & osu!`,
+    template: `%s — ${site.name} · ${site.brand}`,
+  },
+  description: site.description,
+  applicationName: site.brand,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: site.locale,
+    url: "/",
+    siteName: `${site.name} · ${site.brand}`,
+    title: `${site.brand} — League of Legends & osu!`,
+    description: site.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.brand} — League of Legends & osu!`,
+    description: site.description,
+  },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  // Black is the default theme whatever the system prefers (the toggle offers light).
+  themeColor: "#171410",
+  colorScheme: "dark light",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable} ${displayFace.variable} ${displayFaceLight.variable}`}
+    >
+      <head>
+        <ThemeScript />
+        <MenuScript />
+        <DeferRenderScript />
+      </head>
+      <body className="min-h-dvh">
+        {/* The site-wide WebSite and Person entities; pages refer to them by @id. */}
+        <JsonLd data={siteGraph()} />
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <SiteFooter />
+        <ChronicleMotion />
+        <OffscreenPause />
+        <ShadowStrike />
+        <TerminalDock />
+        <CommandMenu replays={replays} />
+      </body>
+    </html>
+  );
+}
