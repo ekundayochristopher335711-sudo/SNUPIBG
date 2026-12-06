@@ -11,7 +11,13 @@ import { openCommandMenu } from "./command-menu";
 import { SoundToggle } from "./sound-toggle";
 import { ThemeToggle } from "./theme-toggle";
 
-const menuItems = [{ href: "/", label: "Home" }, ...nav];
+const menuItems = [
+  { href: "/", label: "Home" },
+  { href: "/#story", label: "Chronicle" },
+  { href: "/#watch", label: "Screening Room" },
+  ...nav,
+  { href: "/#observatory", label: "Observatory" },
+];
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -22,21 +28,15 @@ export function SiteHeader() {
   }, [pathname]);
 
   return (
-    <header className="masthead">
-      <div className="shell masthead__inner">
+    <header className="masthead scroll-dock">
+      <div className="scroll-dock__rail">
         <Link href="/" className="masthead__brand" aria-label="Snupi BG home">
-          <SnupiLogo size={42} />
-          <span>SNUPI<span className="masthead__suffix">_BG</span></span>
+          <SnupiLogo size={34} />
         </Link>
-
-        <nav aria-label="Main" className="masthead__nav">
-          <ul>
-            {nav.map(({ href, label }) => (
-              <li key={href}><Link href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link></li>
-            ))}
-          </ul>
-        </nav>
-
+        <button type="button" data-menu-open aria-label="Open directory" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" className="scroll-dock__directory">
+          Directory
+          <svg viewBox="0 0 22 18" width="20" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M2 4h18M7 9h13M2 14h18" /></svg>
+        </button>
         <div className="masthead__tools">
           <button type="button" onClick={openCommandMenu} title="Search (Ctrl+K or ⌘K)" aria-label="Search the site" className="masthead__icon masthead__search">
             <svg viewBox="0 0 20 20" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -46,24 +46,19 @@ export function SiteHeader() {
           </button>
           <SoundToggle className="masthead__icon" />
           <ThemeToggle className="masthead__icon" />
-          <button type="button" data-menu-open aria-label="Menu" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" className="masthead__icon masthead__menu">
-            <svg viewBox="0 0 20 20" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M3 6h14M3 10h14M3 14h14" />
-            </svg>
-          </button>
           <a className="masthead__watch" href={channels.twitch} target="_blank" rel="noreferrer">
             <span className="masthead__watch-mark" aria-hidden="true">▶</span> Twitch <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
       </div>
 
-      <dialog ref={dialogRef} id="site-menu" aria-label="Site menu" className="nav-drawer">
+      <dialog ref={dialogRef} id="site-menu" aria-label="Site directory" className="nav-drawer scroll-directory">
         <div className="nav-drawer__inner">
           <div className="nav-drawer__header">
-            <span>Menu</span>
-            <button type="button" data-menu-close className="masthead__icon" aria-label="Close menu">×</button>
+            <span>Directory</span>
+            <button type="button" data-menu-close className="masthead__icon" aria-label="Close directory">×</button>
           </div>
-          <nav aria-label="Mobile">
+          <nav aria-label="Main">
             <ul>
               {menuItems.map(({ href, label }) => (
                 <li key={href}><Link href={href} data-menu-close aria-current={pathname === href ? "page" : undefined}>{label}<span aria-hidden="true">→</span></Link></li>

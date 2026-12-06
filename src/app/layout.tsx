@@ -19,6 +19,7 @@ import { displayFace, displayFaceLight, GeistMono, GeistSans } from "./fonts";
 import "./globals.css";
 import "./gaming.css";
 import "./chronicle.css";
+import "./shadow-chronicle.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

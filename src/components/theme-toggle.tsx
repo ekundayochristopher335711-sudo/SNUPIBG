@@ -28,7 +28,7 @@ export function setTheme(theme: Theme) {
 }
 
 export function toggleTheme() {
-  sfx("whoosh");
+  sfx("clash");
   revealTheme(() => setTheme(readTheme() === "dark" ? "light" : "dark"));
 }
 

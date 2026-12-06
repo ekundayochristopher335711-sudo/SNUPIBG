@@ -16,7 +16,7 @@
  * Everything sits low in the mix; it is a score, not a song.
  */
 
-type Sfx = "click" | "tick" | "gear" | "whoosh" | "panel" | "spool" | "clank" | "open" | "close";
+type Sfx = "click" | "tick" | "gear" | "whoosh" | "slash" | "clash" | "panel" | "spool" | "clank" | "open" | "close";
 
 const BPM = 100;
 const STEP = 60 / BPM / 4; // a sixteenth note, in seconds
@@ -320,6 +320,16 @@ const EFFECTS: Record<Sfx, (t: number) => void> = {
   click: (t) => noiseHit(t, sfxBus, "bandpass", vary(2800), 5, 0.18, 0.025),
   // A key tick, for typing in the terminal: very quiet.
   tick: (t) => noiseHit(t, sfxBus, "bandpass", vary(4200, 0.15), 7, 0.06, 0.018),
+  slash: (t) => {
+    noiseHit(t, sfxBus, "highpass", 2700, 0.8, 0.26, 0.13);
+    tone(t + 0.055, sfxBus, "sine", 1700, 0.11, 0.002, 0.2);
+    tone(t + 0.055, sfxBus, "sine", 2760, 0.06, 0.002, 0.14);
+  },
+  clash: (t) => {
+    EFFECTS.slash(t);
+    EFFECTS.clank(t + 0.09);
+    noiseHit(t + 0.11, sfxBus, "lowpass", 155, 0.65, 0.28, 0.45);
+  },
   // A ratchet: three quick pawl clicks, falling in pitch.
   gear: (t) => {
     for (let k = 0; k < 3; k++) noiseHit(t + k * 0.055, sfxBus, "bandpass", vary(2600 - k * 320), 8, 0.22, 0.03);

@@ -1,14 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { SnupiLogo } from "@/components/brand";
-import { ChannelLinks } from "@/components/channel-links";
+import { BiographyScroll } from "@/components/biography-scroll";
 import { HeroMotion } from "@/components/hero-motion";
+import { HeroSigil } from "@/components/hero-sigil";
 import { ReplayLibrary } from "@/components/replay-video";
 import { ButtonLink, JsonLd } from "@/components/ui";
 import InkRidges from "@/components/ui/ink-ridges";
+import { WatchScreen } from "@/components/watch-screen";
 import { games, offStream, replays, valleyBook } from "@/content/gaming";
-import { channels, site, streamChannels } from "@/content/site";
+import { channels, site } from "@/content/site";
 import { homePageGraph } from "@/lib/schema";
 
 export default function HomePage() {
@@ -20,72 +21,51 @@ export default function HomePage() {
         <div className="shell stream-hero__body">
           <div className="stream-hero__copy">
             <p className="stream-hero__games"><span aria-hidden="true" /> Shadow of the Sun <span aria-hidden="true">/</span> Sofia, BG</p>
-            <h1 id="hero-title" className="stream-hero__title">SNUPI<span>_BG</span></h1>
+            <HeroSigil />
             <p className="stream-hero__lede">A mind in motion. A shadow in the Rift. A universe still unfolding.</p>
             <p className="stream-hero__identity">League of Legends, osu! and independent research.</p>
             <div className="stream-hero__actions">
-              <ButtonLink href={channels.twitch} external>Watch on Twitch</ButtonLink>
+              <ButtonLink href="#watch">Watch here</ButtonLink>
               <ButtonLink href="#observatory" variant="outline">Explore the research</ButtonLink>
             </div>
           </div>
         </div>
       </HeroMotion>
 
-      <nav className="shell arena-dock" aria-label="Explore Snupi BG">
-        <ul className="arena-dock__rail">
-          {games.map((game) => (
-            <li key={game.slug}>
-              <a href={`#${game.slug}`}>
-                <span className="arena-dock__glyph" aria-hidden="true">{game.slug === "osu" ? "◉" : "Z"}</span>
-                <span><strong>{game.name}</strong><small>{game.focus}</small></span>
-                <span className="arena-dock__arrow" aria-hidden="true">↓</span>
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href="#watch">
-              <span className="arena-dock__glyph" aria-hidden="true">▶</span>
-              <span><strong>Streams & uploads</strong><small>Twitch, Kick and YouTube</small></span>
-              <span className="arena-dock__arrow" aria-hidden="true">↓</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
+      <BiographyScroll />
+      <WatchScreen />
 
-      <div className="shell home-section home-broadcast">
-        <section id="arena" aria-labelledby="arena-title">
-          <div className="stream-section__heading section-rail" data-chronicle="">
-            <h2 id="arena-title" className="section-title">The arena</h2>
+      <section id="arena" className="shell home-section gate-arena" aria-labelledby="arena-title">
+        <header className="arena-gate">
+          <div className="arena-gate__sign">
+            <span className="arena-gate__sun" aria-hidden="true" />
+            <h2 id="arena-title">The Arena</h2>
+            <nav aria-label="Choose a game">
+              {games.map((game) => <a key={game.slug} href={"#" + game.slug}>{game.name}</a>)}
+            </nav>
           </div>
-          <div className="arena-grid">
-            {games.map((game) => (
-              <article key={game.slug} id={game.slug} className="arena-tile">
-                <Image src={game.image} alt="" fill sizes="(min-width: 64rem) 32vw, (min-width: 48rem) 47vw, 95vw" className="object-cover arena-tile__image" />
-                <div className="arena-tile__body">
-                  <p>{game.name} · {game.focus}</p>
-                  <h3>{game.title}</h3>
-                  <p className="arena-tile__description">{game.description}</p>
-                  <div className="arena-tile__actions">
-                    <ButtonLink href={game.href} external={game.external} variant="outline">{game.action}</ButtonLink>
-                    {game.slug === "league-of-legends" && (
-                      <a className="arena-tile__clip-link" href={`${channels.twitch}/clips`} target="_blank" rel="noreferrer">
-                        Twitch clips <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    )}
-                  </div>
+        </header>
+        <div className="arena-grid">
+          {games.map((game) => (
+            <article key={game.slug} id={game.slug} className="arena-tile">
+              <Image src={game.image} alt="" fill sizes="(min-width: 48rem) 47vw, 95vw" className="object-cover arena-tile__image" />
+              <div className="arena-tile__body">
+                <p>{game.name} · {game.focus}</p>
+                <h3>{game.title}</h3>
+                <p className="arena-tile__description">{game.description}</p>
+                <div className="arena-tile__actions">
+                  <ButtonLink href={game.href} external={game.external} variant="outline">{game.action}</ButtonLink>
+                  {game.slug === "league-of-legends" && (
+                    <a className="arena-tile__clip-link" href={`${channels.twitch}/clips`} target="_blank" rel="noreferrer">
+                      Twitch clips <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  )}
                 </div>
-              </article>
-            ))}
-          </div>
-        </section>
-        <section id="watch" className="home-watch" aria-labelledby="watch-title">
-          <div className="stream-section__heading section-rail" data-chronicle="">
-            <h2 id="watch-title" className="section-title">Where to watch</h2>
-          </div>
-          <ChannelLinks channels={streamChannels} />
-          <Link href="/community" className="home-watch__more">All channels <span aria-hidden="true">→</span></Link>
-        </section>
-      </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section id="highlights" aria-labelledby="replays-title" className="shell home-section">
         <div className="stream-section__heading section-rail" data-chronicle="">
@@ -124,7 +104,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="shell home-section home-community">
+      <div className="shell home-section">
         <section id="between-streams" aria-labelledby="home-community-title">
           <InkRidges
             className="ridge-community"
@@ -142,24 +122,9 @@ export default function HomePage() {
               <h2 id="home-community-title" className="section-title">Between streams</h2>
               <p>Talk Zed, share beatmaps, or hang out with other viewers on Discord.</p>
               <ButtonLink href={channels.discord} external>Join Discord</ButtonLink>
+              <Link className="community-all" href="/community">All channels <span aria-hidden="true">→</span></Link>
             </div>
           </InkRidges>
-        </section>
-
-        <section className="home-profile" aria-labelledby="home-profile-title">
-          <div className="home-profile__identity">
-            <SnupiLogo size={65} />
-            <div>
-              <h2 id="home-profile-title">Meet Snupi</h2>
-              <p>{site.name} · {site.location}</p>
-            </div>
-          </div>
-          <p>Pascal streams League of Legends and osu! from Sofia. Away from the games, he writes fiction and works on independent research.</p>
-          <Link className="home-profile__offstream" href="/about#relativity">
-            <span><strong>Independent research</strong><small>Pascal’s Relativity</small></span>
-            <span aria-hidden="true">→</span>
-          </Link>
-          <ButtonLink href="/about" variant="ghost">About Snupi</ButtonLink>
         </section>
       </div>
 
