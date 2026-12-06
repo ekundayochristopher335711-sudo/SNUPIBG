@@ -146,11 +146,6 @@ body {
   --accent-fg: #2b180f;
   --fg: #fff0d9;
   --line-strong: #edc89580;
-  width: calc(100% - clamp(1rem, 3.2vw, 3.5rem));
-  max-width: 105rem;
-  margin: 0.9rem auto 0;
-  border: 1px solid #bb865482;
-  box-shadow: 0 0.85rem 2.25rem #0f0908a0;
 }
 
 .stream-hero__frame {
