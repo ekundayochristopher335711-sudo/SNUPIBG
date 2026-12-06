@@ -233,7 +233,7 @@ body {
   isolation: isolate;
   display: flex;
   align-items: end;
-  min-height: clamp(29rem, 65svh, 44rem);
+  min-height: max(34rem, calc(100svh - var(--header-height)));
   overflow: hidden;
   border-bottom: 1px solid #ce6b405c;
   color: var(--fg);
@@ -248,7 +248,26 @@ body {
 
 .stream-hero__art {
   z-index: -3;
-  background: url("/art/hero-eclipse.webp") 91% top / cover no-repeat;
+}
+
+.stream-hero__art::before {
+  position: absolute;
+  inset: 0;
+  background: url("/art/hero-eclipse.webp") 88% top / cover no-repeat;
+  animation: eclipse-breathe 18s ease-in-out infinite alternate;
+  content: "";
+}
+
+@keyframes eclipse-breathe {
+  from { transform: scale(1.03); }
+  to { transform: scale(1.09); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stream-hero:not([data-motion-paused]) .stream-hero__art {
+    transform: translate(calc(var(--hero-x, 0) * -12px), calc(var(--hero-y, 0) * -8px));
+    transition: transform 450ms ease-out;
+  }
 }
 
 .stream-hero__weather {
@@ -274,12 +293,12 @@ body {
   to { transform: skewX(-14deg) translateY(160px); }
 }
 
-.stream-hero:is([data-motion-paused], [data-offscreen]) .stream-hero__weather::before {
+.stream-hero:is([data-motion-paused], [data-offscreen]) :is(.stream-hero__art, .stream-hero__weather)::before {
   animation-play-state: paused;
 }
 .stream-hero__shade {
   z-index: -1;
-  background: linear-gradient(0deg, #110a10 1%, #110a10f0 25%, #110d1370 52%, transparent 79%);
+  background: linear-gradient(0deg, #110a10 1%, #110a10f3 22%, #110a10cb 39%, #110d1350 62%, transparent 80%);
 }
 
 .stream-hero__frame {
@@ -305,7 +324,7 @@ body {
 .stream-hero__frame::before { left: -1px; border-left: 2px solid #ffbc739f; }
 .stream-hero__frame::after { right: -1px; border-right: 2px solid #ffbc739f; }
 
-.stream-hero__body { padding-block: 4.3rem; }
+.stream-hero__body { padding-block: 13rem 3.5rem; }
 
 .stream-hero__copy { max-width: 42rem; }
 
@@ -334,7 +353,7 @@ body {
 .stream-hero__title {
   margin-top: 0.7rem;
   font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(2.9rem, 13.2vw, 8.4rem);
+  font-size: clamp(2.65rem, 12.8vw, 8.4rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.045em;
@@ -347,9 +366,16 @@ body {
 }
 
 .stream-hero__lede {
+  max-width: 27ch;
   margin-top: 0.75rem;
   color: #e8d9ca;
   font-size: clamp(1rem, 1.8vw, 1.275rem);
+}
+
+.stream-hero__identity {
+  margin-top: 0.85rem;
+  color: #e8d9ca;
+  font-size: clamp(0.85rem, 1.4vw, 1rem);
 }
 
 .stream-hero__actions {
@@ -391,9 +417,10 @@ body {
 
 .stream-motion-toggle:hover { border-color: var(--hero-gold); }
 @media (min-width: 43rem) {
-  .stream-hero { align-items: center; min-height: clamp(30rem, 64svh, 47rem); }
+  .stream-hero { align-items: center; min-height: max(35rem, calc(100svh - var(--header-height))); }
+  .stream-hero__body { padding-block: 5rem; }
   .stream-hero__frame { inset: 1.3rem max(1.4rem, calc((100vw - 94rem) / 2)) 0; }
-  .stream-hero__art { background-position: 65% top; }
+  .stream-hero__art::before { background-position: 65% top; }
   .stream-hero__shade {
     background: linear-gradient(105deg, #100a10f2 0%, #130b12e3 23%, #160d16a1 39%, #2e101f35 57%, transparent 72%),
       linear-gradient(0deg, #130a12f5 0%, transparent 42%);
@@ -401,6 +428,46 @@ body {
 
   .stream-hero__title { font-size: clamp(4.5rem, 9.65vw, 8.4rem); }
   .stream-motion-toggle { right: 2.6rem; top: auto; bottom: 3.2rem; }
+}
+
+.home-observatory {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #c988555c;
+  background: radial-gradient(ellipse at 78% 28%, #572126, transparent 64%), #180e15;
+  color: #fff0d9;
+  --accent: #f2c98b;
+  --accent-fg: #2b180f;
+  --line-strong: #edc89580;
+}
+
+.home-observatory__art {
+  min-height: clamp(12rem, 41vw, 19rem);
+  background:
+    radial-gradient(circle, #180e15 0 15%, #ffc27f 16%, #ad4a3b 17%, transparent 25%),
+    repeating-radial-gradient(circle, transparent 0 1.6rem, #f2c98b30 1.65rem 1.7rem, transparent 1.75rem 3.1rem);
+  mask-image: radial-gradient(ellipse at center, black 12%, transparent 73%);
+}
+
+.home-observatory__copy {
+  align-self: center;
+  padding: clamp(1.4rem, 5vw, 3.5rem);
+}
+
+.home-observatory__copy > p + h2,
+.home-observatory__copy > h2 + p { margin-top: 0.7rem; }
+
+.home-observatory__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.3rem;
+}
+
+@media (min-width: 48rem) {
+  .home-observatory { grid-template-columns: 1fr 1fr; }
+  .home-observatory__art { grid-area: 1 / 2; }
+  .home-observatory__copy { grid-area: 1 / 1; }
 }
 
 .arena-dock {
@@ -958,6 +1025,7 @@ body {
 
 @media (prefers-reduced-motion: reduce), print {
   .stream-hero__weather, .stream-motion-toggle, .theme-sword-slash { display: none; }
+  .stream-hero__art::before { animation: none; }
   .arena-tile__image, .site-button, .arena-dock__rail a { transition: none; }
   .arena-tile:is(:hover, :focus-within) .arena-tile__image { transform: none; }
 }
