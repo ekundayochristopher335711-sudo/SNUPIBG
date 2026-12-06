@@ -64,19 +64,23 @@ function TwitchScreen({ onFallback }: { onFallback: (reason: Fallback) => void }
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = container.current;
-    if (!host) return;
+    const screen = host?.parentElement;
+    if (!host || !screen) return;
     let active = true;
     let player: TwitchPlayer | undefined;
     let events: [string, () => void][] = [];
     const fallback = (reason: Fallback) => {
-      if (active) onFallback(reason);
+      if (!active) return;
+      active = false;
+      onFallback(reason);
     };
     const timer = window.setTimeout(() => fallback("unavailable"), 16000);
     const ready = () => window.clearTimeout(timer);
-    const resize = new ResizeObserver(() => {
-      if (host.clientWidth < minimumTwitchWidth) fallback("narrow");
+    const resize = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (screen.isConnected && width > 0 && width < minimumTwitchWidth) fallback("narrow");
     });
-    resize.observe(host);
+    resize.observe(screen);
     void loadTwitch().then((Player) => {
       if (!active) return;
       player = new Player(host, {
