@@ -7,7 +7,7 @@ import { HeroMotion } from "@/components/hero-motion";
 import { ReplayLibrary } from "@/components/replay-video";
 import { ButtonLink, JsonLd } from "@/components/ui";
 import InkRidges from "@/components/ui/ink-ridges";
-import { games, replays, valleyBook } from "@/content/gaming";
+import { games, offStream, replays, valleyBook } from "@/content/gaming";
 import { channels, site, streamChannels } from "@/content/site";
 import { homePageGraph } from "@/lib/schema";
 
@@ -19,12 +19,13 @@ export default function HomePage() {
         <div aria-hidden="true" className="stream-hero__frame" />
         <div className="shell stream-hero__body">
           <div className="stream-hero__copy">
-            <p className="stream-hero__games"><span aria-hidden="true" /> League of Legends <span aria-hidden="true">/</span> osu!</p>
-            <h1 id="hero-title" className="stream-hero__title">SNUPI<span>BG</span></h1>
-            <p className="stream-hero__lede">Zed on the Rift. Full combos on the beatmap.</p>
+            <p className="stream-hero__games"><span aria-hidden="true" /> Shadow of the Sun <span aria-hidden="true">/</span> Sofia, BG</p>
+            <h1 id="hero-title" className="stream-hero__title">SNUPI<span>_BG</span></h1>
+            <p className="stream-hero__lede">A mind in motion. A shadow in the Rift. A universe still unfolding.</p>
+            <p className="stream-hero__identity">League of Legends, osu! and independent research.</p>
             <div className="stream-hero__actions">
               <ButtonLink href={channels.twitch} external>Watch on Twitch</ButtonLink>
-              <ButtonLink href="/replays" variant="outline">Watch replays</ButtonLink>
+              <ButtonLink href="#observatory" variant="outline">Explore the research</ButtonLink>
             </div>
           </div>
         </div>
@@ -92,6 +93,21 @@ export default function HomePage() {
           <ButtonLink href="/replays" variant="ghost">All replays</ButtonLink>
         </div>
         <ReplayLibrary replays={replays} />
+      </section>
+
+      <section id="observatory" className="shell home-section" aria-labelledby="observatory-title">
+        <div className="home-observatory" data-chronicle="">
+          <div className="home-observatory__art" aria-hidden="true" />
+          <div className="home-observatory__copy">
+            <p className="label">Research Observatory</p>
+            <h2 id="observatory-title" className="section-title">Pascal’s Relativity</h2>
+            <p>Explore Pascal Stamatov’s independent research and try its companion simulation.</p>
+            <div className="home-observatory__actions">
+              <ButtonLink href={offStream.simulation} external>Open simulation</ButtonLink>
+              <ButtonLink href={offStream.study} variant="outline" external>Read the study</ButtonLink>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="book" className="shell home-section" aria-labelledby="home-book-title">
