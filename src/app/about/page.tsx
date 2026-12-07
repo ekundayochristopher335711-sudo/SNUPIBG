@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import { LocalTime } from "@/components/local-time";
 import { ButtonLink, JsonLd } from "@/components/ui";
@@ -11,7 +10,7 @@ import { profilePageGraph } from "@/lib/schema";
 export const metadata = pageMetadata({
   path: "/about",
   title: "About",
-  description: "Meet Pascal Stamatov, the League of Legends and osu! player behind SNUPI_BG, and explore his writing and research.",
+  description: "Meet Pascal Stamatov, the creator behind SNUPI_BG, and explore his gaming, book, and independent research.",
 });
 
 export default function AboutPage() {
@@ -55,7 +54,6 @@ export default function AboutPage() {
               <ButtonLink href={offStream.study} external>Read the study</ButtonLink>
               <ButtonLink href={offStream.simulation} external variant="outline">Open simulation</ButtonLink>
             </div>
-            <p className="mt-7 text-sm text-fg-muted">The <Link href="/lab" className="link-underline text-fg">Lab</Link> also has interactive simulations.</p>
           </article>
         </div>
       </section>

@@ -3,8 +3,7 @@ import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
 
 /*
- * Crawler policy: every public page may be crawled by everyone. Nothing on
- * this site is private, and being found is the point of a portfolio.
+ * Public creator pages are open to crawlers.
  *
  * Search and answer engines (named below only to document the intent; the
  * "*" rule already allows them):

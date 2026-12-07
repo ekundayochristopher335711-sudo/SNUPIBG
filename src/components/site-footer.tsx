@@ -41,7 +41,6 @@ export function SiteFooter() {
         <nav aria-label="Footer">
           <ul>
             {nav.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}
-            <li><Link href="/lab">Lab</Link></li>
           </ul>
         </nav>
         <ul aria-label="Channels">

@@ -27,8 +27,8 @@ export const GeistMono = localFont({
 
 /*
  * Display face: Big Shoulders Display (SIL OFL 1.1, licence in src/fonts), an
- * industrial condensed face that reads as both a comic-cover masthead and
- * machine-shop signage. Headings only, so two weights are enough.
+ * industrial condensed face for bold, compact creator headings. Headings
+ * only, so two weights are enough.
  */
 export const displayFace = localFont({
   src: "../fonts/big-shoulders-display-latin-900-normal.woff2",

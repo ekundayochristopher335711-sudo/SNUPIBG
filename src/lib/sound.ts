@@ -5,9 +5,8 @@ import { useSyncExternalStore } from "react";
 import type { Sfx } from "./sound-engine";
 
 /*
- * Sound on or off, remembered across pages and visits. Off unless the visitor
- * turns it on: the entry screen's "Enter with sound", the header toggle, the
- * M key, or the terminal's `sound on`.
+ * Sound on or off, remembered across pages and visits. It stays off until the
+ * visitor turns it on with the header toggle or M key.
  *
  * This module is tiny and always loaded; the synthesiser (sound-engine.ts)
  * loads only when sound is on. Browsers allow audio only after a click or a
@@ -16,14 +15,13 @@ import type { Sfx } from "./sound-engine";
  */
 
 const KEY = "snupi-sound";
-const LEGACY_KEY = "amigodev-sound";
 export const SOUND_EVENT = "snupi:sound";
 
 type Pref = "on" | "off";
 
 function read(): Pref {
   try {
-    const saved = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
+    const saved = localStorage.getItem(KEY);
     return saved === "on" ? "on" : "off";
   } catch {
     return "off";

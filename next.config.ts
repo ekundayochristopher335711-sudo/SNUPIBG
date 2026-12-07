@@ -17,9 +17,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
-      { source: "/projects/:path*", destination: "/replays", permanent: false },
-      { source: "/lab/prayer-times", destination: "/lab", permanent: false },
-      { source: "/lab/result-sheet", destination: "/lab", permanent: false },
     ];
   },
 };

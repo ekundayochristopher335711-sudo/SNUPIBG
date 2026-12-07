@@ -3,13 +3,12 @@
 export const site = {
   name: "Pascal Stamatov",
   brand: "SNUPI_BG",
-  role: "League of Legends & osu! streamer",
-  description: "SNUPI_BG streams League of Legends and osu! from Sofia, Bulgaria. Watch Zed gameplay, browse osu! replays, and join the community.",
+  role: "Creator, streamer, and independent researcher",
+  description: "Pascal Stamatov streams League of Legends and osu! as SNUPI_BG, writes fiction, and develops Pascal’s Relativity in Sofia, Bulgaria.",
   location: "Sofia, Bulgaria",
   timeZone: "Europe/Sofia",
   locale: "en_BG",
   url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
   portrait: null as { image: StaticImageData; alt: string; focus: string } | null,
 } as const;
 
@@ -34,7 +33,6 @@ export const streamChannels = ["twitch", "kick", "youtube"] as const;
 export const nav = [
   { href: "/#arena", label: "Arena" },
   { href: "/replays", label: "Replays" },
-  { href: "/play", label: "Arcade" },
   { href: "/book", label: "Book" },
   { href: "/about", label: "About" },
   { href: "/community", label: "Community" },

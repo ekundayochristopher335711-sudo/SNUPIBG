@@ -7,7 +7,7 @@
  * before then, and nothing plays without a click or key press first, as
  * browsers require.
  *
- * The score: "Issue #01", D minor, 100 bpm, 32 bars (about 77 seconds) that
+ * The score: "Shadow of the Sun", D minor, 100 bpm, 32 bars (about 77 seconds) that
  * loop. Two moods alternate every eight bars:
  *   A  suspense: a filtered pad, a pulsing bass and a clockwork tick
  *   B  action:   drums, brass stabs and a delayed arpeggio over the same bass
@@ -16,7 +16,7 @@
  * Everything sits low in the mix; it is a score, not a song.
  */
 
-type Sfx = "click" | "tick" | "gear" | "whoosh" | "slash" | "clash" | "panel" | "spool" | "clank" | "open" | "close";
+type Sfx = "click" | "whoosh" | "slash" | "clash" | "clank";
 
 const BPM = 100;
 const STEP = 60 / BPM / 4; // a sixteenth note, in seconds
@@ -318,8 +318,6 @@ const vary = (base: number, amount = 0.06) => base * (1 + (Math.random() * 2 - 1
 const EFFECTS: Record<Sfx, (t: number) => void> = {
   // A soft interface click.
   click: (t) => noiseHit(t, sfxBus, "bandpass", vary(2800), 5, 0.18, 0.025),
-  // A key tick, for typing in the terminal: very quiet.
-  tick: (t) => noiseHit(t, sfxBus, "bandpass", vary(4200, 0.15), 7, 0.06, 0.018),
   slash: (t) => {
     noiseHit(t, sfxBus, "highpass", 2700, 0.8, 0.26, 0.13);
     tone(t + 0.055, sfxBus, "sine", 1700, 0.11, 0.002, 0.2);
@@ -329,10 +327,6 @@ const EFFECTS: Record<Sfx, (t: number) => void> = {
     EFFECTS.slash(t);
     EFFECTS.clank(t + 0.09);
     noiseHit(t + 0.11, sfxBus, "lowpass", 155, 0.65, 0.28, 0.45);
-  },
-  // A ratchet: three quick pawl clicks, falling in pitch.
-  gear: (t) => {
-    for (let k = 0; k < 3; k++) noiseHit(t + k * 0.055, sfxBus, "bandpass", vary(2600 - k * 320), 8, 0.22, 0.03);
   },
   // A web strand whipping past: a band of noise sweeping up and across.
   whoosh: (t) => {
@@ -355,48 +349,11 @@ const EFFECTS: Record<Sfx, (t: number) => void> = {
     src.start(t, Math.random() * 0.4);
     src.stop(t + 0.45);
   },
-  // A panel landing: a paper slap with a little weight under it.
-  panel: (t) => {
-    noiseHit(t, sfxBus, "lowpass", vary(1600), 0.7, 0.3, 0.08);
-    tone(t, sfxBus, "sine", vary(90), 0.3, 0.003, 0.12);
-  },
-  // The engine spooling up: a rising saw and a speeding ratchet.
-  spool: (t) => {
-    const c = ctx!;
-    const o = c.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.setValueAtTime(55, t);
-    o.frequency.exponentialRampToValueAtTime(330, t + 1.1);
-    const f = c.createBiquadFilter();
-    f.type = "lowpass";
-    f.frequency.setValueAtTime(300, t);
-    f.frequency.exponentialRampToValueAtTime(2400, t + 1.1);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.14, t + 0.9);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
-    o.connect(f).connect(g).connect(sfxBus);
-    o.start(t);
-    o.stop(t + 1.4);
-    let k = 0;
-    for (let at = 0; at < 1.1; k++) {
-      noiseHit(t + at, sfxBus, "bandpass", 2400 + k * 40, 8, 0.12, 0.02);
-      at += Math.max(0.025, 0.14 * 0.86 ** k);
-    }
-  },
   // Metal on metal: inharmonic partials.
   clank: (t) => {
     const f0 = vary(520, 0.1);
     for (const [ratio, peak] of [[1, 0.12], [2.76, 0.07], [5.4, 0.04], [8.93, 0.02]] as const) tone(t, sfxBus, "sine", f0 * ratio, peak, 0.002, 0.5 / ratio ** 0.4);
   },
-  // Menu open: three plates landing on twos (1/12 s apart).
-  open: (t) => {
-    for (let k = 0; k < 3; k++) {
-      noiseHit(t + k / 12, sfxBus, "lowpass", vary(1400 + k * 500), 0.7, 0.2, 0.07);
-      tone(t + k / 12, sfxBus, "sine", vary(80 + k * 18), 0.18, 0.003, 0.09);
-    }
-  },
-  close: (t) => EFFECTS.whoosh(t),
 };
 
 /* ---------------------------------------------------------------- */
@@ -456,8 +413,7 @@ export function pause(hidden: boolean) {
 export function sfx(name: Sfx) {
   if (!ctx || !playing || ctx.state !== "running") return;
   const now = ctx.currentTime;
-  const cooldown = name === "tick" ? 0.03 : 0.12;
-  if (now - (lastPlayed.get(name) ?? -1) < cooldown) return;
+  if (now - (lastPlayed.get(name) ?? -1) < 0.12) return;
   lastPlayed.set(name, now);
   EFFECTS[name](now + 0.005);
 }

@@ -7,8 +7,7 @@ import { site } from "@/content/site";
  * merges) the root layout's openGraph and twitter objects when a page sets
  * its own, so each page passes its full set here: canonical URL, og:url,
  * title and description all point at that page, not the home page. The site
- * card is the share image unless the page has its own opengraph-image file
- * (case studies), which is picked up when ownImage is set.
+ * card is the share image unless a page supplies its own image.
  */
 export function pageMetadata({
   path,

@@ -1,18 +1,15 @@
 import type { Metadata, Viewport } from "next";
 
 import { ChronicleMotion } from "@/components/chronicle-motion";
-import { CommandMenu } from "@/components/command-menu";
 import { DeferRenderScript } from "@/components/defer-render-script";
 import { MenuScript } from "@/components/menu-script";
 import { SiteAtmosphere } from "@/components/site-atmosphere";
 import { SiteFooter } from "@/components/site-footer";
 import { OffscreenPause } from "@/components/offscreen-pause";
 import { ShadowStrike } from "@/components/shadow-strike";
-import { TerminalDock } from "@/components/terminal-dock";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeScript } from "@/components/theme";
 import { JsonLd } from "@/components/ui";
-import { replays } from "@/content/gaming";
 import { site } from "@/content/site";
 import { siteGraph } from "@/lib/schema";
 
@@ -85,8 +82,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ChronicleMotion />
         <OffscreenPause />
         <ShadowStrike />
-        <TerminalDock />
-        <CommandMenu replays={replays} />
       </body>
     </html>
   );

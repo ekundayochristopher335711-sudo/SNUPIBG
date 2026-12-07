@@ -127,20 +127,6 @@ export default function HomePage() {
         </section>
       </div>
 
-      <div className="shell home-section home-extras">
-        <section className="arcade-feature" aria-labelledby="arcade-title">
-          <div>
-            <h2 id="arcade-title" className="section-title">DEBUG<span className="text-accent">.EXE</span></h2>
-            <p>Patch bugs, grab power-ups, and beat your high score in the browser arcade.</p>
-          </div>
-          <ButtonLink href="/play">Play the arcade</ButtonLink>
-        </section>
-        <section className="home-lab" aria-labelledby="home-lab-title">
-          <h2 id="home-lab-title">Ink Ridges</h2>
-          <p>Paint a new mountain range and watch the ink settle into the ridges.</p>
-          <ButtonLink href="/lab/ink-ridges" variant="outline">Open the Lab demo</ButtonLink>
-        </section>
-      </div>
     </>
   );
 }

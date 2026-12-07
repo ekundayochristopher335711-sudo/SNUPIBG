@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { SearchButton } from "@/components/search-button";
 import { ButtonLink } from "@/components/ui";
 
 // Next.js adds its own noindex to not-found responses, but the static 404 page
@@ -22,9 +21,6 @@ export default function NotFound() {
             <ButtonLink href="/replays" variant="outline">
               See the replays
             </ButtonLink>
-            <SearchButton className="px-3 text-sm text-fg-muted underline decoration-line-strong underline-offset-4 hover:text-fg">
-              Search the site
-            </SearchButton>
           </div>
         </div>
       </div>

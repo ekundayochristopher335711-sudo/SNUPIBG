@@ -1,6 +1,4 @@
-import type { Project } from "@/content/projects";
 import { channels, site } from "@/content/site";
-import { contentUpdated } from "@/content/updated";
 
 /*
  * Schema.org structured data as one connected graph. The site-wide WebSite
@@ -76,48 +74,5 @@ export function profilePageGraph() {
     mainEntity: ref(PERSON_ID),
     about: ref(PERSON_ID),
     inLanguage: "en",
-  };
-}
-
-/**
- * A case study: a CreativeWork written by the person, about the product it
- * describes (a website or a web application, linked when it is public), with
- * a breadcrumb back through Projects.
- */
-export function caseStudyGraph(project: Project) {
-  const url = `${site.url}/projects/${project.slug}`;
-  const product = {
-    "@type": project.categories.includes("Website") ? "WebSite" : "WebApplication",
-    name: project.name,
-    ...(project.links.live ? { url: project.links.live.href } : {}),
-    ...(project.categories.includes("Website") ? {} : { applicationCategory: "WebApplication" }),
-  };
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CreativeWork",
-        "@id": `${url}#case-study`,
-        url,
-        name: `${project.name} — case study`,
-        headline: `${project.name} — case study`,
-        description: project.summary,
-        author: ref(PERSON_ID),
-        isPartOf: ref(WEBSITE_ID),
-        about: product,
-        keywords: project.stack.join(", "),
-        dateModified: contentUpdated.caseStudies,
-        inLanguage: "en",
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${url}#breadcrumb`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${site.url}/` },
-          { "@type": "ListItem", position: 2, name: "Projects", item: `${site.url}/projects` },
-          { "@type": "ListItem", position: 3, name: project.name, item: url },
-        ],
-      },
-    ],
   };
 }

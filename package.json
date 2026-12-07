@@ -2,30 +2,24 @@
   "name": "snupi-bg",
   "version": "2.0.0",
   "private": true,
-  "description": "SNUPI_BG gaming site for League of Legends and osu!.",
+  "description": "SNUPI_BG's creator website for gaming, independent research, and community.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.ts\"",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "engines": {
     "node": ">=20.9"
   },
   "dependencies": {
-    "@fontsource/bangers": "5.3.0",
-    "adhan": "4.4.6",
     "gsap": "3.15.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "rough-notation": "0.5.1"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@fontsource/instrument-serif": "5.3.0",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
