@@ -50,7 +50,7 @@ export function HeroSigil() {
             <span className="sigil__dash"><i /></span>
             <span className="sigil__dash sigil__dash--return"><i /></span>
             <span className="sigil__cut" onAnimationStart={() => sfx("slash")} />
-            <span className="sigil__cut sigil__cut--return" onAnimationStart={() => sfx("slash")} />
+            <span className="sigil__cut sigil__cut--return" onAnimationStart={() => sfx("slash-return")} />
           </span>
           <span className="sr-only sigil__open-label">Reveal channels</span>
           <span className="sigil__close-label">Restore name</span>

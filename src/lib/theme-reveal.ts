@@ -1,30 +1,61 @@
+import { sfx } from "./sound";
+
 export type Theme = "light" | "dark";
 
-const SWEEP_MS = 930;
-const VEIL_IMPACT_MS = 420;
-let sweeping = false;
+const CUT_SEQUENCE_MS = 1180;
+const FALLBACK_REVEAL_MS = 700;
+const strikes = ["diagonal", "return", "spine"] as const;
+let cutting = false;
 
-/** Keep the current page visible until the blade reveals the next palette. */
+function makeBookCuts(theme: Theme) {
+  const overlay = document.createElement("div");
+  overlay.className = "theme-book-cut";
+  overlay.setAttribute("aria-hidden", "true");
+
+  const sounds = theme === "light"
+    ? (["paper-slice", "paper-return", "paper-split"] as const)
+    : (["paper-return", "paper-slice", "paper-split"] as const);
+
+  strikes.forEach((name, index) => {
+    const strike = document.createElement("span");
+    strike.className = "theme-book-cut__strike";
+    strike.dataset.strike = name;
+
+    const blade = document.createElement("span");
+    blade.className = "theme-book-cut__blade";
+    blade.addEventListener("animationstart", (event) => {
+      if (event.animationName === "book-blade" && !document.hidden) sfx(sounds[index]);
+    });
+    strike.append(blade);
+
+    for (let i = 0; i < 4; i++) {
+      const scrap = document.createElement("i");
+      scrap.className = "theme-book-cut__scrap";
+      strike.append(scrap);
+    }
+
+    overlay.append(strike);
+  });
+
+  return overlay;
+}
+
+/** Slash through the old theme in three directions to expose the palette underneath. */
 export function revealTheme(theme: Theme, update: () => void) {
-  if (sweeping) return false;
+  if (cutting) return;
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (document.hidden || motion.matches) {
     update();
-    return true;
+    if (!document.hidden) sfx("click");
+    return;
   }
 
   const root = document.documentElement;
-  const slash = document.createElement("div");
-  const edge = document.createElement("span");
-  slash.className = "theme-sword-slash";
-  slash.setAttribute("aria-hidden", "true");
-  edge.className = "theme-sword-slash__edge";
-  slash.append(edge);
-
-  sweeping = true;
+  const overlay = makeBookCuts(theme);
+  cutting = true;
   root.dataset.swordTransition = theme;
-  root.style.setProperty("--sword-duration", `${SWEEP_MS}ms`);
+  root.style.setProperty("--book-cut-duration", `${CUT_SEQUENCE_MS}ms`);
 
   let transition: ViewTransition | undefined;
   let impactTimer: number | undefined;
@@ -46,10 +77,10 @@ export function revealTheme(theme: Theme, update: () => void) {
     document.removeEventListener("visibilitychange", respectMotion);
     motion.removeEventListener("change", respectMotion);
     apply();
-    slash.remove();
-    root.style.removeProperty("--sword-duration");
+    overlay.remove();
+    root.style.removeProperty("--book-cut-duration");
     delete root.dataset.swordTransition;
-    sweeping = false;
+    cutting = false;
   }
 
   function respectMotion() {
@@ -59,23 +90,26 @@ export function revealTheme(theme: Theme, update: () => void) {
   }
 
   function playWithoutSnapshots() {
-    slash.dataset.fallback = "";
-    document.body.append(slash);
-    impactTimer = window.setTimeout(apply, VEIL_IMPACT_MS);
-    endTimer = window.setTimeout(finish, SWEEP_MS);
+    overlay.dataset.fallback = "";
+    overlay.dataset.playing = "";
+    document.body.append(overlay);
+    impactTimer = window.setTimeout(apply, FALLBACK_REVEAL_MS);
+    endTimer = window.setTimeout(finish, CUT_SEQUENCE_MS);
   }
 
   document.addEventListener("visibilitychange", respectMotion);
   motion.addEventListener("change", respectMotion);
 
-  if (typeof document.startViewTransition === "function") {
+  if (typeof document.startViewTransition === "function" && CSS.supports("mask-composite", "intersect")) {
     try {
       transition = document.startViewTransition(() => {
         apply();
-        // The blade gets its own layer in the new view and stays out of the old snapshot.
-        if (!finished) document.body.append(slash);
+        // The blade and paper scraps are a separate layer over both themes.
+        if (!finished) document.body.append(overlay);
       });
-      void transition.ready.catch(() => undefined);
+      void transition.ready.then(() => {
+        if (!finished) overlay.dataset.playing = "";
+      }, () => undefined);
       void transition.finished.then(finish, finish);
     } catch {
       playWithoutSnapshots();
@@ -83,6 +117,4 @@ export function revealTheme(theme: Theme, update: () => void) {
   } else {
     playWithoutSnapshots();
   }
-
-  return true;
 }

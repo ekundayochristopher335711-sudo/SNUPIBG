@@ -16,7 +16,7 @@
  * Everything sits low in the mix; it is a score, not a song.
  */
 
-type Sfx = "click" | "whoosh" | "slash" | "clash" | "clank";
+type Sfx = "click" | "whoosh" | "slash" | "slash-return" | "paper-slice" | "paper-return" | "paper-split";
 
 const BPM = 100;
 const STEP = 60 / BPM / 4; // a sixteenth note, in seconds
@@ -315,19 +315,55 @@ function schedule() {
 
 const vary = (base: number, amount = 0.06) => base * (1 + (Math.random() * 2 - 1) * amount);
 
+function bladePass(t: number, from: number, to: number, strength: number) {
+  const c = ctx!;
+  const source = c.createBufferSource();
+  source.buffer = noise;
+  const edge = c.createBiquadFilter();
+  edge.type = "bandpass";
+  edge.Q.value = .83;
+  edge.frequency.setValueAtTime(vary(590), t);
+  edge.frequency.exponentialRampToValueAtTime(vary(4650), t + .059);
+  edge.frequency.exponentialRampToValueAtTime(vary(1590), t + .18);
+
+  const air = c.createGain();
+  env(air, t, .58 * strength, .052, .134);
+
+  const pan = c.createStereoPanner();
+  pan.pan.setValueAtTime(from, t);
+  pan.pan.linearRampToValueAtTime(to, t + .18);
+  pan.connect(sfxBus);
+
+  source.connect(edge).connect(air).connect(pan);
+  source.start(t, Math.random() * .55);
+  source.stop(t + .21);
+  tone(t + .058, pan, "triangle", vary(1320), .085 * strength, .003, .045);
+  return pan;
+}
+
+function cutPaper(t: number, from: number, to: number, strength: number, split = false) {
+  const pan = bladePass(t, from, to, strength);
+  const impact = t + .073;
+  noiseHit(impact, pan, "bandpass", vary(1850), 1.1, .94 * strength, .054);
+  noiseHit(impact + .012, pan, "highpass", vary(3560), .65, .38 * strength, .083);
+  // The fibers tear in short, uneven bursts behind the edge.
+  for (const delay of [.029, .068, .109, .152]) {
+    noiseHit(impact + delay, pan, "bandpass", vary(996 + delay * 4200), 1.4, .32 * strength * (1 - delay * 4), .042);
+  }
+  if (split) {
+    noiseHit(impact, sfxBus, "lowpass", 340, .78, .61, .16);
+    noiseHit(impact + .095, sfxBus, "bandpass", 680, .8, .36, .18);
+  }
+}
+
 const EFFECTS: Record<Sfx, (t: number) => void> = {
   // A soft interface click.
   click: (t) => noiseHit(t, sfxBus, "bandpass", vary(2800), 5, 0.18, 0.025),
-  slash: (t) => {
-    noiseHit(t, sfxBus, "highpass", 2700, 0.8, 0.26, 0.13);
-    tone(t + 0.055, sfxBus, "sine", 1700, 0.11, 0.002, 0.2);
-    tone(t + 0.055, sfxBus, "sine", 2760, 0.06, 0.002, 0.14);
-  },
-  clash: (t) => {
-    EFFECTS.slash(t);
-    EFFECTS.clank(t + 0.09);
-    noiseHit(t + 0.11, sfxBus, "lowpass", 155, 0.65, 0.28, 0.45);
-  },
+  slash: (t) => bladePass(t, -.58, .64, .72),
+  "slash-return": (t) => bladePass(t, .64, -.58, .78),
+  "paper-slice": (t) => cutPaper(t, -.65, .57, .76),
+  "paper-return": (t) => cutPaper(t, .59, -.66, .85),
+  "paper-split": (t) => cutPaper(t, -.14, .16, 1, true),
   // A web strand whipping past: a band of noise sweeping up and across.
   whoosh: (t) => {
     const c = ctx!;
@@ -348,11 +384,6 @@ const EFFECTS: Record<Sfx, (t: number) => void> = {
     src.connect(f).connect(p).connect(g).connect(sfxBus);
     src.start(t, Math.random() * 0.4);
     src.stop(t + 0.45);
-  },
-  // Metal on metal: inharmonic partials.
-  clank: (t) => {
-    const f0 = vary(520, 0.1);
-    for (const [ratio, peak] of [[1, 0.12], [2.76, 0.07], [5.4, 0.04], [8.93, 0.02]] as const) tone(t, sfxBus, "sine", f0 * ratio, peak, 0.002, 0.5 / ratio ** 0.4);
   },
 };
 
