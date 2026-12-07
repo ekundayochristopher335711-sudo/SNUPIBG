@@ -4,6 +4,7 @@ import { ChronicleMotion } from "@/components/chronicle-motion";
 import { CommandMenu } from "@/components/command-menu";
 import { DeferRenderScript } from "@/components/defer-render-script";
 import { MenuScript } from "@/components/menu-script";
+import { SiteAtmosphere } from "@/components/site-atmosphere";
 import { SiteFooter } from "@/components/site-footer";
 import { OffscreenPause } from "@/components/offscreen-pause";
 import { ShadowStrike } from "@/components/shadow-strike";
@@ -20,6 +21,7 @@ import "./globals.css";
 import "./gaming.css";
 import "./chronicle.css";
 import "./shadow-chronicle.css";
+import "./site-atmosphere.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -69,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <DeferRenderScript />
       </head>
       <body className="min-h-dvh">
+        <SiteAtmosphere />
         {/* The site-wide WebSite and Person entities; pages refer to them by @id. */}
         <JsonLd data={siteGraph()} />
         <a href="#main" className="skip-link">

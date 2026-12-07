@@ -12,12 +12,6 @@
   --stage-cut: 1.15rem;
 }
 
-body {
-  background-image:
-    radial-gradient(ellipse 70% 38rem at 100% 58%, #a8333814, transparent 66%),
-    radial-gradient(ellipse 75% 32rem at -5% 85%, var(--accent-soft), transparent 65%);
-}
-
 .masthead {
   position: sticky;
   z-index: 40;
@@ -264,7 +258,7 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .stream-hero:not([data-motion-paused]) .stream-hero__art {
+  .stream-hero .stream-hero__art {
     transform: translate(calc(var(--hero-x, 0) * -12px), calc(var(--hero-y, 0) * -8px));
     transition: transform 450ms ease-out;
   }
@@ -284,7 +278,7 @@ body {
     radial-gradient(ellipse 0.55px 17px at 40px 61px, #ffe0d76a, transparent),
     radial-gradient(ellipse 0.65px 23px at 131px 135px, #ffcfb24d, transparent);
   background-size: 126px 160px, 126px 160px, 173px 160px, 173px 160px;
-  animation: stream-rain 1.4s linear infinite;
+  animation: stream-rain 1.35s linear infinite;
   content: "";
 }
 
@@ -293,7 +287,7 @@ body {
   to { transform: skewX(-14deg) translateY(160px); }
 }
 
-.stream-hero:is([data-motion-paused], [data-offscreen]) :is(.stream-hero__art, .stream-hero__weather)::before {
+.stream-hero[data-offscreen] :is(.stream-hero__art, .stream-hero__weather)::before {
   animation-play-state: paused;
 }
 .stream-hero__shade {
@@ -400,22 +394,6 @@ body {
   border-color: #f8c2948c;
 }
 
-.stream-motion-toggle {
-  position: absolute;
-  right: max(1rem, env(safe-area-inset-right));
-  top: 1.4rem;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid #f4d5b580;
-  border-radius: 50%;
-  color: #fff4e7;
-  background: #160f18d9;
-  cursor: pointer;
-}
-
-.stream-motion-toggle:hover { border-color: var(--hero-gold); }
 @media (min-width: 43rem) {
   .stream-hero { align-items: center; min-height: max(35rem, calc(100svh - var(--header-height))); }
   .stream-hero__body { padding-block: 5rem; }
@@ -427,7 +405,6 @@ body {
   }
 
   .stream-hero__title { font-size: clamp(4.5rem, 9.65vw, 8.4rem); }
-  .stream-motion-toggle { right: 2.6rem; top: auto; bottom: 3.2rem; }
 }
 
 .home-observatory {
@@ -1024,7 +1001,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce), print {
-  .stream-hero__weather, .stream-motion-toggle, .theme-sword-slash { display: none; }
+  .stream-hero__weather, .theme-sword-slash { display: none; }
   .stream-hero__art::before { animation: none; }
   .arena-tile__image, .site-button, .arena-dock__rail a { transition: none; }
   .arena-tile:is(:hover, :focus-within) .arena-tile__image { transform: none; }

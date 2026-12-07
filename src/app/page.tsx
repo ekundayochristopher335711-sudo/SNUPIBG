@@ -22,8 +22,7 @@ export default function HomePage() {
           <div className="stream-hero__copy">
             <p className="stream-hero__games"><span aria-hidden="true" /> Shadow of the Sun <span aria-hidden="true">/</span> Sofia, BG</p>
             <HeroSigil />
-            <p className="stream-hero__lede">A mind in motion. A shadow in the Rift. A universe still unfolding.</p>
-            <p className="stream-hero__identity">League of Legends, osu! and independent research.</p>
+            <p className="stream-hero__lede">Well met, traveler. Come watch me take Zed into the Rift or see how long I can hold a combo in osu! Double Time.</p>
             <div className="stream-hero__actions">
               <ButtonLink href="#watch">Watch here</ButtonLink>
               <ButtonLink href="#observatory" variant="outline">Explore the research</ButtonLink>

@@ -73,7 +73,6 @@ html { scroll-padding-block: 1rem 6rem; }
 
 .stream-hero { min-height: max(38rem, 100svh); }
 .stream-hero__body { padding-bottom: 7.5rem; }
-.stream-motion-toggle { inset: 1.35rem 1.4rem auto auto; }
 .sigil { margin: 0.65rem 0 0.6rem; width: fit-content; max-width: 100%; }
 .sigil details { position: relative; }
 .sigil summary {
@@ -90,11 +89,13 @@ html { scroll-padding-block: 1rem 6rem; }
   position: relative;
   isolation: isolate;
   font: 800 clamp(2.68rem, 12vw, 8.4rem)/1.12 "Cinzel", Georgia, serif;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.036em;
   color: #fff2df;
   text-shadow: 0 0.075em 0.18em #120b10a6;
 }
 .sigil__suffix { color: #f4bf80; }
+.stream-hero__lede { font-family: var(--chapter-face); }
+.stream-hero__actions .site-button { font-family: var(--chapter-face); font-size: 1.04rem; }
 .sigil__shard, .sigil__dash, .sigil__cut { position: absolute; opacity: 0; pointer-events: none; }
 .sigil__shard { inset: 0; }
 .sigil__shard--top { clip-path: polygon(0 0, 100% 0, 100% 32%, 0 70%); }
@@ -110,14 +111,30 @@ html { scroll-padding-block: 1rem 6rem; }
 }
 .sigil__cut {
   z-index: 3;
-  top: 50%; left: -4%; width: 110%; height: 3px;
-  background: linear-gradient(90deg, transparent, #ffd698 28%, #fff7e5 74%, transparent);
-  box-shadow: 0 0 12px #ff814b;
+  top: 51%; left: -12%; width: 124%; height: clamp(1.2rem, 4vw, 3.2rem);
+  transform: translateY(-50%) rotate(-6deg);
+  filter: drop-shadow(0 0 0.55rem #fd683e) drop-shadow(0 0 1.55rem #ce3721);
 }
-.sigil__cue { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: #f5c997; font: 0.7rem var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase; }
-.sigil summary:hover .sigil__cue { color: white; }
+.sigil__cut::before, .sigil__cut::after { position: absolute; inset: 0; content: ""; }
+.sigil__cut::before {
+  background: linear-gradient(90deg, #a3251c00, #ec4928 48%, #ffb761 82%, #fff0bf);
+  clip-path: polygon(0 60%, 24% 51%, 66% 36%, 100% 9%, 94% 57%, 61% 74%, 24% 73%);
+}
+.sigil__cut::after {
+  background: linear-gradient(90deg, transparent 2%, #f78c4b 39%, #fff4c8 82%, white);
+  clip-path: polygon(0 60%, 56% 51%, 100% 39%, 94% 49%, 56% 58%);
+}
+.sigil summary:hover .sigil__name { color: #fff8e9; }
+.sigil [open] .sigil__close-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: #f5c997;
+  font: 700 1rem var(--chapter-face);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
 .sigil__close-label, .sigil [open] .sigil__open-label { display: none; }
-.sigil [open] .sigil__close-label { display: inline; }
 .sigil [open] .sigil__name { visibility: hidden; }
 .sigil__channels {
   position: absolute;
@@ -128,70 +145,94 @@ html { scroll-padding-block: 1rem 6rem; }
   gap: clamp(0.12rem, 0.8vw, 0.7rem);
 }
 .sigil__channels a { display: grid; justify-items: center; align-content: center; gap: 0.22rem; width: clamp(2.9rem, 6.5vw, 4.85rem); min-height: 2.8rem; color: #f8dcb4; }
-.sigil__channels a > span:not(.sr-only) { font: 0.62rem var(--font-mono); }
+.sigil__channels a > span:not(.sr-only) { font: 700 0.78rem var(--chapter-face); }
 .sigil__channels a:hover { color: white; }
 .sigil__channels svg { width: clamp(1.1rem, 2.1vw, 1.75rem); height: auto; }
+@media (max-width: 42.999rem) {
+  .sigil { width: min(100%, 23rem); }
+  .sigil__channels a { flex: 1; min-width: 0; }
+}
+
 @media (min-width: 43rem) {
   .stream-hero__body { padding-block: 6rem 8rem; }
-  .stream-motion-toggle { inset: 2rem 2rem auto auto; }
   .sigil__stage { font-size: clamp(4.3rem, 9.6vw, 8.4rem); }
 }
 
-/* The paper and both turned wooden rollers stay visible without animation. */
-.scroll-chapter { padding-block: clamp(2.8rem, 7vw, 6.5rem) clamp(2.4rem, 5vw, 4.5rem); }
+/* The lower roller follows the actual height of the paper. */
+.scroll-chapter {
+  --unroll-duration: 2600ms;
+  --scroll-width: 27rem;
+  --scroll-art: url("/art/about-parchment.webp");
+  padding-block: clamp(2.8rem, 7vw, 6.5rem) clamp(2.4rem, 5vw, 4.5rem);
+}
+.scroll-chapter h2, .watch-screen h2, .arena-gate h2 {
+  font: 700 clamp(2.6rem, 5.4vw, 5.2rem)/0.98 var(--chapter-face);
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+}
+.scroll-chapter h2 {
+  margin: 0 0 1.05rem;
+  font-size: clamp(2.15rem, 5.4vw, 3.3rem);
+  text-align: center;
+}
 .bio-scroll {
-  position: relative;
-  max-width: 66rem;
-  margin: auto;
-  padding: 0.55rem 0.75rem;
+  max-width: var(--scroll-width);
+  margin-inline: auto;
   color: #39271f;
 }
-.bio-scroll::before, .bio-scroll::after {
-  position: absolute;
-  z-index: 1; inset-inline: 0;
-  height: 0.95rem;
-  background: linear-gradient(90deg, #592c20 0 1%, #be8c51 1% 2%, transparent 2% 98%, #be8c51 98% 99%, #592c20 99%),
-    linear-gradient(#553525, #ab8054 28%, #cfac79 43%, #886444 64%, #4b2b1d);
-  border: 1px solid #966b43;
-  border-radius: 0.23rem;
-  content: "";
+/* All three crops share one image and one width, so the seams line up at every size. */
+.bio-scroll__roller {
+  position: relative;
+  z-index: 1;
+  background-image: var(--scroll-art);
+  background-repeat: no-repeat;
+  background-size: 100% auto;
 }
-.bio-scroll::before { top: 0; }
-.bio-scroll::after { bottom: 0; }
-.bio-scroll__paper {
+.bio-scroll__roller--top {
+  z-index: 2;
+  aspect-ratio: 1024 / 135;
+  background-position: center 10.207%;
+}
+.bio-scroll__roller--bottom {
+  aspect-ratio: 1024 / 139;
+  background-position: center 89.549%;
+}
+.bio-scroll__roll {
   display: grid;
-  align-items: center;
-  gap: clamp(0.8rem, 3vw, 2.5rem);
-  padding: clamp(1.5rem, 4.2vw, 3.8rem);
-  background: radial-gradient(ellipse at 70% 38%, #faf0d8, transparent 76%),
-    repeating-linear-gradient(6deg, #a789500a 0 1px, transparent 1px 5px),
-    linear-gradient(90deg, #c9aa7d, #e9d5b2 4%, #efdfbf 96%, #c3a478);
-  border: 3px double #ad8a60;
-  box-shadow: inset 0 0 32px #97734c3b, 0 1.2rem 3rem #180f0b29;
-  transform-origin: center top;
+  grid-template-rows: 1fr;
+  margin-block: -1px;
 }
-.bio-scroll__seal {
-  display: grid; place-items: center;
-  width: 2.6rem; aspect-ratio: 1;
-  color: #f4cc92; background: #80392e;
-  border: 4px double #b77654;
-  border-radius: 45% 52% 46% 50%;
-  font: 700 1.65rem/1 var(--chapter-face); transform: rotate(-9deg);
-  box-shadow: 1px 3px 5px #61452c54;
+.bio-scroll__fold {
+  min-height: 0;
+  overflow: hidden;
 }
-.bio-scroll h2, .watch-screen h2, .arena-gate h2 {
-  font: 700 clamp(2.6rem, 5.4vw, 5.2rem)/0.98 var(--chapter-face);
-  letter-spacing: -0.052em; text-wrap: balance;
+.bio-scroll__paper {
+  padding: clamp(1.05rem, 3.5vw, 1.55rem) 16% 0.55rem;
+  background: var(--scroll-art) center 49.554% / 100% 157.554% no-repeat;
 }
-.bio-scroll__text { margin: 0.8rem 0; max-width: 61ch; font: 500 clamp(1.08rem, 2vw, 1.5rem)/1.4 var(--chapter-face); }
+.bio-scroll__text {
+  margin: 0 0 0.85rem;
+  font: 500 clamp(1.05rem, 2vw, 1.25rem)/1.45 var(--chapter-face);
+}
 .bio-scroll__unwritten { visibility: hidden; }
+.bio-scroll:focus-within .bio-scroll__unwritten { visibility: visible; }
+.bio-scroll__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid #98734978;
+}
+.bio-scroll__crest {
+  flex: none;
+  width: 2.5rem;
+  height: auto;
+  filter: drop-shadow(0 1px 2px #4223166b);
+}
 .ink-link, .community-all { display: inline-flex; gap: 0.45rem; align-items: center; min-height: 2.7rem; font-weight: 650; font-size: 0.82rem; text-decoration: underline; text-underline-offset: 0.25em; }
 .ink-link { color: #74392a; }
 .community-all { margin-inline-start: 1rem; }
-@media (min-width: 43rem) {
-  .bio-scroll__paper { grid-template-columns: auto 1fr; }
-  .bio-scroll__seal { width: 4.4rem; font-size: 2.6rem; }
-}
 
 .watch-screen {
   display: grid;
@@ -280,12 +321,17 @@ html { scroll-padding-block: 1rem 6rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   .scroll-directory[open] { transform-origin: center bottom; animation: open-directory 250ms ease-out both; }
-  .stream-hero:not([data-motion-paused]) .sigil [open] .sigil__shard--top { animation: word-fall-top 720ms ease-in both; }
-  .stream-hero:not([data-motion-paused]) .sigil [open] .sigil__shard--bottom { animation: word-fall-bottom 720ms ease-in both; }
-  .stream-hero:not([data-motion-paused]) .sigil [open] .sigil__dash { animation: zed-dash 530ms cubic-bezier(.22,.67,.23,1) both; }
-  .stream-hero:not([data-motion-paused]) .sigil [open] .sigil__cut { animation: name-slash 530ms ease-out both; }
-  .stream-hero:not([data-motion-paused]) .sigil [open] .sigil__channels { animation: sigils-in 320ms 420ms ease-out both; }
-  .scroll-chapter[data-chronicle="entered"] .bio-scroll__paper { animation: open-paper 540ms ease-out both; }
+  .sigil [open] .sigil__shard--top { animation: word-fall-top 1130ms cubic-bezier(.25,.66,.52,1) both; }
+  .sigil [open] .sigil__shard--bottom { animation: word-fall-bottom 1130ms cubic-bezier(.25,.66,.52,1) both; }
+  .sigil [open] .sigil__dash { animation: zed-dash 900ms cubic-bezier(.22,.67,.23,1) both; }
+  .sigil [open] .sigil__cut { animation: name-slash 900ms linear both; }
+  .sigil [open] .sigil__channels { animation: sigils-in 250ms 710ms ease-out both; }
+  .scroll-chapter:is([data-scroll-state="open"], [data-scroll-state="closing"]) .bio-scroll__roll {
+    transition: grid-template-rows var(--unroll-duration) cubic-bezier(.3,.7,.25,1);
+  }
+  .scroll-chapter:is([data-scroll-state="folded"], [data-scroll-state="closing"]) .bio-scroll:not(:focus-within) .bio-scroll__roll {
+    grid-template-rows: 0fr;
+  }
   .minion-patrol[data-chronicle="entered"] .minion-patrol__party { animation: patrol-arrive 4.2s linear both; }
   .minion-patrol[data-chronicle="entered"] .minion__body { animation: patrol-bob 300ms steps(2) 14; }
   .minion-patrol[data-chronicle="entered"] .minion__boot { animation: patrol-step 300ms steps(2) 14; }
@@ -293,11 +339,29 @@ html { scroll-padding-block: 1rem 6rem; }
   .minion-patrol .minion:nth-child(even) g, .minion-patrol .minion:nth-child(even) .minion__boot { animation-delay: 95ms; }
 }
 @keyframes open-directory { from { clip-path: inset(85% 0 0); opacity: 0.55; } to { clip-path: inset(0); opacity: 1; } }
-@keyframes open-paper { from { transform: perspective(50rem) rotateX(-7deg) scaleY(.88); } to { transform: none; } }
-@keyframes word-fall-top { 0%, 23% { opacity: 1; transform: none; } 52% { opacity: .98; transform: translate(.035em,-.09em) rotate(-2deg); } 100% { opacity: 0; transform: translate(.22em,.62em) rotate(5deg); } }
-@keyframes word-fall-bottom { 0%, 23% { opacity: 1; transform: none; } 58% { opacity: .75; transform: translate(-.06em,.2em) rotate(1.5deg); } 100% { opacity: 0; transform: translate(-.22em,.68em) rotate(-6deg); } }
-@keyframes zed-dash { 0% { opacity: 0; transform: translate(-70%,18%) scale(.8); } 22% { opacity: 1; } 56% { opacity: .95; transform: translate(125%,-2%) scale(1); } 100% { opacity: 0; transform: translate(320%,-20%) scale(.84); } }
-@keyframes name-slash { 0%, 12% { opacity: 0; transform: rotate(-5deg) scaleX(.02); transform-origin: left; } 45% { opacity: 1; transform: rotate(-5deg) scaleX(1); } 100% { opacity: 0; transform: rotate(-5deg) scaleX(.96); } }
+@keyframes word-fall-top {
+  0%, 33% { opacity: 1; transform: none; }
+  52% { opacity: 1; transform: translate(.19em,-.14em) rotate(-3deg); }
+  100% { opacity: 0; transform: translate(.68em,.45em) rotate(9deg); }
+}
+@keyframes word-fall-bottom {
+  0%, 33% { opacity: 1; transform: none; }
+  52% { opacity: 1; transform: translate(-.14em,.16em) rotate(3deg); }
+  100% { opacity: 0; transform: translate(-.55em,.78em) rotate(-11deg); }
+}
+@keyframes zed-dash {
+  0%, 11% { opacity: 0; transform: translate(-65%,20%) scale(.85); }
+  27% { opacity: 1; }
+  49% { opacity: .95; transform: translate(148%,-6%); }
+  100% { opacity: 0; transform: translate(390%,-25%) scale(.95); }
+}
+@keyframes name-slash {
+  0%, 20% { opacity: 0; clip-path: inset(-100% 96% -100% 0); }
+  32% { opacity: .92; clip-path: inset(-100% 50% -100% 0); }
+  46% { opacity: 1; clip-path: inset(-100% 0 -100% 0); }
+  62% { opacity: .8; clip-path: inset(-100% 0 -100% 18%); }
+  100% { opacity: 0; clip-path: inset(-100% 0 -100% 66%); }
+}
 @keyframes sigils-in { from { opacity: 0; transform: translateY(.7rem); } to { opacity: 1; transform: none; } }
 @keyframes patrol-arrive { from { transform: translateX(max(-34vw,-21rem)); } to { transform: none; } }
 @keyframes patrol-bob { 50% { transform: translateY(-1px); } }
