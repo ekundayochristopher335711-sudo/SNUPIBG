@@ -7,102 +7,115 @@ import { useEffect, useRef, useState } from "react";
 const introduction = "I'm Pascal Stamatov, better known as Snupi. I stream from Sofia, Bulgaria, where you'll usually find me playing Zed in League of Legends or chasing a full combo in osu!standard. Double Time is where the beatmaps get interesting for me.";
 const offStream = "Away from the stream, I write fiction and work on Pascal's Relativity, my independent research project. My book, The Valley of the Roses, begins in Sofia and follows a story that brings together autobiography, science, and cosmic horror.";
 const biographyLength = introduction.length + offStream.length;
+const INK_DELAY_MS = 230;
+const INK_DURATION_MS = 3200;
+const INK_STEP_MS = 34;
+
+function InkParagraph({ text, letters }: { text: string; letters: number }) {
+  const writing = letters < text.length;
+
+  return (
+    <p className="bio-scroll__text" data-writing={writing ? "" : undefined}>
+      <span className="bio-scroll__print">{text}</span>
+      {writing && (
+        <span className="bio-scroll__ink" aria-hidden="true">
+          {text.slice(0, letters)}<span className="bio-scroll__unwritten">{text.slice(letters)}</span>
+        </span>
+      )}
+    </p>
+  );
+}
 
 export function BiographyScroll() {
   const scroll = useRef<HTMLElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const roll = useRef<HTMLDivElement>(null);
+  const parchment = useRef<HTMLDivElement>(null);
   const [letters, setLetters] = useState(biographyLength);
 
   useEffect(() => {
-    const article = scroll.current;
-    const heading = title.current;
-    const track = roll.current;
+    const chapter = scroll.current;
+    const paper = parchment.current;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!article || !heading || !track || motion.matches || !("IntersectionObserver" in window)) return;
+    if (!chapter || !paper || motion.matches || !("IntersectionObserver" in window)) return;
+    // A direct jump or restored scroll position can already be showing the paper.
+    if (paper.getBoundingClientRect().top < window.innerHeight) return;
 
     let frame = 0;
-    article.dataset.scrollState = "folded";
+    let finished = false;
 
-    function startTyping() {
+    const showFullText = () => {
+      if (finished) return;
+      finished = true;
       cancelAnimationFrame(frame);
-      const start = performance.now();
-      function type(now: number) {
-        const count = Math.min(biographyLength, Math.floor((now - start) / 16));
-        setLetters(count);
-        if (count < biographyLength) frame = requestAnimationFrame(type);
-      }
-      frame = requestAnimationFrame(type);
-    }
-
-    function finishUnrolling(event: TransitionEvent) {
-      if (event.target === track && event.propertyName === "grid-template-rows" && article?.dataset.scrollState === "open") {
-        startTyping();
-      }
-    }
+      observer.disconnect();
+      delete chapter.dataset.scrollState;
+      setLetters(biographyLength);
+    };
 
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        if (article.dataset.scrollState === "open") return;
-        setLetters(0);
-        article.dataset.scrollState = "open";
-        // If focus already expanded the paper, there is no transition to finish.
-        frame = requestAnimationFrame(() => {
-          if (article.dataset.scrollState === "open" && track.getAnimations?.().length === 0) startTyping();
-        });
-      } else if (entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? window.innerHeight)) {
-        if (article.dataset.scrollState !== "open") return;
-        cancelAnimationFrame(frame);
-        article.dataset.scrollState = "closing";
-      }
-    }, { rootMargin: "0px 0px -120px 0px" });
-
-    function stopForReducedMotion() {
-      if (!motion.matches) return;
+      if (!entry?.isIntersecting || finished) return;
       observer.disconnect();
-      cancelAnimationFrame(frame);
-      if (article) delete article.dataset.scrollState;
-      setLetters(biographyLength);
+
+      if (entry.boundingClientRect.top < 0) {
+        showFullText();
+        return;
+      }
+
+      setLetters(0);
+      chapter.dataset.scrollState = "unrolling";
+
+      const start = performance.now() + INK_DELAY_MS;
+      let visibleLetters = 0;
+      function writeInk(now: number) {
+        const elapsed = Math.max(0, now - start);
+        if (elapsed >= INK_DURATION_MS) {
+          showFullText();
+          return;
+        }
+
+        const step = Math.floor(elapsed / INK_STEP_MS) * INK_STEP_MS;
+        const count = Math.floor(biographyLength * step / INK_DURATION_MS);
+        if (count !== visibleLetters) {
+          visibleLetters = count;
+          setLetters(count);
+        }
+        frame = requestAnimationFrame(writeInk);
+      }
+      frame = requestAnimationFrame(writeInk);
+    }, { rootMargin: "0px 0px -72px 0px" });
+
+    function respectMotionPreference() {
+      if (motion.matches) showFullText();
     }
 
-    observer.observe(heading);
-    track.addEventListener("transitionend", finishUnrolling);
-    motion.addEventListener("change", stopForReducedMotion);
+    chapter.dataset.scrollState = "rolled";
+    observer.observe(paper);
+    chapter.addEventListener("focusin", showFullText);
+    motion.addEventListener("change", respectMotionPreference);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      track.removeEventListener("transitionend", finishUnrolling);
-      motion.removeEventListener("change", stopForReducedMotion);
-      delete article.dataset.scrollState;
+      chapter.removeEventListener("focusin", showFullText);
+      motion.removeEventListener("change", respectMotionPreference);
+      delete chapter.dataset.scrollState;
     };
   }, []);
 
-  const offStreamLetters = Math.max(0, letters - introduction.length);
-
   return (
     <section ref={scroll} id="story" className="shell scroll-chapter" aria-labelledby="story-title">
-      <h2 ref={title} id="story-title">About Snupi</h2>
-      <div className="bio-scroll">
+      <h2 id="story-title">About Snupi</h2>
+      <div ref={parchment} className="bio-scroll">
         <div className="bio-scroll__roller bio-scroll__roller--top" aria-hidden="true" />
-        <div ref={roll} className="bio-scroll__roll">
-          <div className="bio-scroll__fold">
-            <div className="bio-scroll__paper">
-              <p className="sr-only">{introduction}</p>
-              <p className="sr-only">{offStream}</p>
-              <p className="bio-scroll__text" aria-hidden="true">
-                {introduction.slice(0, letters)}<span className="bio-scroll__unwritten">{introduction.slice(letters)}</span>
-              </p>
-              <p className="bio-scroll__text" aria-hidden="true">
-                {offStream.slice(0, offStreamLetters)}<span className="bio-scroll__unwritten">{offStream.slice(offStreamLetters)}</span>
-              </p>
-              <footer className="bio-scroll__footer">
-                <Link href="/about" className="ink-link">Read Pascal&rsquo;s story <span aria-hidden="true">&#8599;</span></Link>
-                <Image src="/art/crest.webp" alt="" width={44} height={44} className="bio-scroll__crest" />
-              </footer>
-            </div>
+        <div className="bio-scroll__roll">
+          <div className="bio-scroll__paper">
+            <InkParagraph text={introduction} letters={letters} />
+            <InkParagraph text={offStream} letters={Math.max(0, letters - introduction.length)} />
+            <footer className="bio-scroll__footer">
+              <Link href="/about" className="ink-link">Read Pascal&rsquo;s story <span aria-hidden="true">&#8599;</span></Link>
+              <Image src="/art/crest.webp" alt="" width={44} height={44} className="bio-scroll__crest" />
+            </footer>
           </div>
+          <div className="bio-scroll__roller bio-scroll__roller--bottom" aria-hidden="true" />
         </div>
-        <div className="bio-scroll__roller bio-scroll__roller--bottom" aria-hidden="true" />
       </div>
     </section>
   );

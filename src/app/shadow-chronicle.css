@@ -195,9 +195,9 @@ html { scroll-padding-block: 1rem 6rem; }
   .sigil__stage { font-size: clamp(4.3rem, 9.6vw, 8.4rem); }
 }
 
-/* The lower roller follows the actual height of the paper. */
+/* The paper reserves its full height while the lower roller follows the reveal. */
 .scroll-chapter {
-  --unroll-duration: 2600ms;
+  --unroll-motion: 1040ms cubic-bezier(.22,.65,.32,1) both;
   --scroll-width: 27rem;
   --scroll-art: url("/art/about-parchment.webp");
   padding-block: clamp(2.8rem, 7vw, 6.5rem) clamp(2.4rem, 5vw, 4.5rem);
@@ -217,6 +217,11 @@ html { scroll-padding-block: 1rem 6rem; }
   margin-inline: auto;
   color: #39271f;
 }
+.bio-scroll::after {
+  display: block;
+  aspect-ratio: 1024 / 139;
+  content: "";
+}
 /* All three crops share one image and one width, so the seams line up at every size. */
 .bio-scroll__roller {
   position: relative;
@@ -231,28 +236,34 @@ html { scroll-padding-block: 1rem 6rem; }
   background-position: center 10.207%;
 }
 .bio-scroll__roller--bottom {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% - 1px);
   aspect-ratio: 1024 / 139;
   background-position: center 89.549%;
+  pointer-events: none;
 }
 .bio-scroll__roll {
-  display: grid;
-  grid-template-rows: 1fr;
-  margin-block: -1px;
-}
-.bio-scroll__fold {
-  min-height: 0;
-  overflow: hidden;
+  position: relative;
+  margin-block-start: -1px;
 }
 .bio-scroll__paper {
   padding: clamp(1.05rem, 3.5vw, 1.55rem) 16% 0.55rem;
   background: var(--scroll-art) center 49.554% / 100% 157.554% no-repeat;
 }
 .bio-scroll__text {
+  position: relative;
   margin: 0 0 0.85rem;
   font: 500 clamp(1.05rem, 2vw, 1.25rem)/1.45 var(--chapter-face);
 }
+.bio-scroll__text[data-writing] .bio-scroll__print { opacity: 0; }
+.bio-scroll__ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
 .bio-scroll__unwritten { visibility: hidden; }
-.bio-scroll:focus-within .bio-scroll__unwritten { visibility: visible; }
 .bio-scroll__footer {
   display: flex;
   align-items: center;
@@ -375,12 +386,10 @@ html { scroll-padding-block: 1rem 6rem; }
   .sigil__channels a:nth-child(4) { --channel-order: 3; }
   .sigil__channels a:nth-child(5) { --channel-order: 4; }
   .sigil [open] .sigil__channels:focus-within a { animation: none; }
-  .scroll-chapter:is([data-scroll-state="open"], [data-scroll-state="closing"]) .bio-scroll__roll {
-    transition: grid-template-rows var(--unroll-duration) cubic-bezier(.3,.7,.25,1);
-  }
-  .scroll-chapter:is([data-scroll-state="folded"], [data-scroll-state="closing"]) .bio-scroll:not(:focus-within) .bio-scroll__roll {
-    grid-template-rows: 0fr;
-  }
+  .scroll-chapter[data-scroll-state="rolled"] .bio-scroll__paper { clip-path: inset(0 0 100%); }
+  .scroll-chapter[data-scroll-state="rolled"] .bio-scroll__roller--bottom { inset-block-start: -1px; }
+  .scroll-chapter[data-scroll-state="unrolling"] .bio-scroll__paper { animation: unroll-paper var(--unroll-motion); }
+  .scroll-chapter[data-scroll-state="unrolling"] .bio-scroll__roller--bottom { animation: unroll-roller var(--unroll-motion); }
   .minion-patrol[data-chronicle="entered"] .minion-patrol__party { animation: patrol-arrive 4.2s linear both; }
   .minion-patrol[data-chronicle="entered"] .minion__body { animation: patrol-bob 300ms steps(2) 14; }
   .minion-patrol[data-chronicle="entered"] .minion__boot { animation: patrol-step 300ms steps(2) 14; }
@@ -412,6 +421,8 @@ html { scroll-padding-block: 1rem 6rem; }
   100% { opacity: 0; clip-path: inset(-100% 0 -100% 57%); }
 }
 @keyframes sigils-in { from { opacity: 0; transform: translateY(.75rem) scale(.87); pointer-events: none; } to { opacity: 1; transform: none; pointer-events: auto; } }
+@keyframes unroll-paper { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes unroll-roller { from { inset-block-start: -1px; } to { inset-block-start: calc(100% - 1px); } }
 @keyframes patrol-arrive { from { transform: translateX(max(-34vw,-21rem)); } to { transform: none; } }
 @keyframes patrol-bob { 50% { transform: translateY(-1px); } }
 @keyframes patrol-step { 0%,100% { transform: translate(-1px,0); } 50% { transform: translate(2px,-1px); } }
