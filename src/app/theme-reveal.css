@@ -1,9 +1,3 @@
-@property --first-cut-gap {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
-}
-
 @property --return-cut-gap {
   syntax: "<percentage>";
   inherits: false;
@@ -18,19 +12,24 @@
 
 html[data-sword-transition] {
   --cut-direction: 1;
-  --diagonal: -28deg;
   --return: 34deg;
   --spine: 77deg;
-  --diagonal-angle: calc(var(--diagonal) * var(--cut-direction));
   --return-angle: calc(var(--return) * var(--cut-direction));
   --spine-angle: calc(var(--spine) * var(--cut-direction));
+  --book-cut-state: paused;
+  --book-leaf-motion: var(--book-cut-duration) cubic-bezier(.24,.71,.34,1) both var(--book-cut-state);
+  --book-stage:
+    repeating-linear-gradient(178deg, transparent 0 7px, #ceb07914 8px 9px, transparent 10px 14px),
+    radial-gradient(ellipse 58% 60% at var(--book-cut-x) var(--book-cut-y), var(--cover-ink), #100b10);
   --blade-core: #fff5dc;
   --blade-gilt: #ffca85;
   --blade-glow: #e57b3b;
   --paper-edge: #eed4a5;
   --paper-shadow: #795139;
-  --cover-ink: #332212;
+  --cover-ink: #573522;
 }
+
+html[data-sword-playing] { --book-cut-state: running; }
 
 html[data-sword-transition="dark"] {
   --cut-direction: -1;
@@ -39,40 +38,45 @@ html[data-sword-transition="dark"] {
   --blade-glow: #e84f42;
   --paper-edge: #e0bda0;
   --paper-shadow: #805145;
-  --cover-ink: #251416;
+  --cover-ink: #482127;
 }
 
 @media (orientation: portrait) {
   html[data-sword-transition] {
-    --diagonal: -37deg;
     --return: 42deg;
     --spine: 80deg;
   }
 }
 
-/* Each rip removes a strip from the old sheet, so the new page shows through all three cuts. */
-html[data-sword-transition]::view-transition { pointer-events: none; }
+/* Both snapshots initially show the outgoing page. Each half carries its own text and art away. */
+html[data-sword-transition]::view-transition {
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--book-stage);
+}
 html[data-sword-transition]::view-transition-group(root) { z-index: 1; animation: none; }
-html[data-sword-transition]::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
-html[data-sword-transition]::view-transition-old(root) {
-  z-index: 1;
+html[data-sword-transition]::view-transition-old(root),
+html[data-sword-transition]::view-transition-new(root) {
   mix-blend-mode: normal;
   mask-image:
-    linear-gradient(calc(180deg + var(--diagonal-angle)),
-      #000 calc(50% - var(--first-cut-gap) * 1.06),
-      transparent calc(50% - var(--first-cut-gap)) calc(50% + var(--first-cut-gap)),
-      #000 calc(50% + var(--first-cut-gap) * 1.06)),
     linear-gradient(calc(180deg + var(--return-angle)),
-      #000 calc(50% - var(--return-cut-gap) * 1.06),
-      transparent calc(50% - var(--return-cut-gap)) calc(50% + var(--return-cut-gap)),
-      #000 calc(50% + var(--return-cut-gap) * 1.06)),
+      #000 calc(50% - var(--return-cut-gap)), transparent 50%, #000 calc(50% + var(--return-cut-gap))),
     linear-gradient(calc(180deg + var(--spine-angle)),
-      #000 calc(50% - var(--spine-cut-gap) * 1.06),
-      transparent calc(50% - var(--spine-cut-gap)) calc(50% + var(--spine-cut-gap)),
-      #000 calc(50% + var(--spine-cut-gap) * 1.06));
+      #000 calc(50% - var(--spine-cut-gap)), transparent 50%, #000 calc(50% + var(--spine-cut-gap)));
   mask-composite: intersect;
-  transform-origin: 50% 52%;
-  animation: book-sheet-split var(--book-cut-duration) ease-out both;
+  transform-origin: var(--book-cut-x) var(--book-cut-y);
+}
+
+html[data-sword-transition]::view-transition-old(root) {
+  clip-path: var(--upper-leaf-clip);
+  animation: book-upper-leaf var(--book-leaf-motion), book-rips var(--book-leaf-motion);
+}
+
+html[data-sword-transition]::view-transition-new(root) {
+  animation:
+    book-lower-leaf var(--book-leaf-motion),
+    book-turn-clip var(--book-leaf-motion),
+    book-rips var(--book-leaf-motion);
 }
 
 html[data-sword-transition]::view-transition-group(book-blades) { z-index: 2; animation: none; }
@@ -84,22 +88,29 @@ html[data-sword-transition]::view-transition-new(book-blades) { mix-blend-mode: 
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  --cut-play-state: paused;
 }
 
-.theme-book-cut[data-playing] { --cut-play-state: running; }
-.theme-book-cut:not([data-fallback]) { view-transition-name: book-blades; }
+html:not([data-sword-fallback]) .theme-book-cut { view-transition-name: book-blades; }
 
-/* A brief gutter shadow and lit leaf edges make the viewport read like an open book. */
-.theme-book-cut::after {
+.theme-book-cut__rim {
   position: absolute;
   z-index: 0;
   inset: 0;
-  background:
-    linear-gradient(90deg, transparent 45%, #1b100955 49.75%, #f1d8a24d 50%, #1b100941 50.3%, transparent 55%),
-    linear-gradient(0deg, #12090661, transparent 8% 92%, #12090650);
-  box-shadow: inset 0 1px #eed5a682, inset 0 -1px #dbbd8a73;
-  animation: book-gutter var(--book-cut-duration) ease both var(--cut-play-state);
+  transform-origin: var(--book-cut-x) var(--book-cut-y);
+  animation: book-upper-leaf var(--book-leaf-motion);
+}
+
+.theme-book-cut__rim[data-leaf="lower"] { animation-name: book-lower-leaf; }
+
+.theme-book-cut__rim::before {
+  position: absolute;
+  inset: var(--book-cut-y) auto auto var(--book-cut-x);
+  width: 150vmax;
+  height: .46rem;
+  transform: translate(-50%, -50%) rotate(var(--diagonal-angle));
+  background: linear-gradient(0deg, #2a140d 2%, var(--paper-shadow) 24%, var(--paper-edge) 64%, var(--blade-core) 82%, transparent);
+  clip-path: polygon(0 24%, 12% 37%, 25% 0, 36% 29%, 49% 12%, 61% 38%, 70% 8%, 84% 25%, 100% 0, 100% 100%, 0 100%);
+  animation: book-rim-burn var(--book-leaf-motion);
   content: "";
 }
 
@@ -107,7 +118,7 @@ html[data-sword-transition]::view-transition-new(book-blades) { mix-blend-mode: 
   --strike-angle: var(--diagonal-angle);
   --strike-sign: 1;
   --strike-delay: 48ms;
-  --strike-tail: 330ms;
+  --strike-tail: 360ms;
   position: absolute;
   z-index: 1;
   inset: 50% auto auto 50%;
@@ -116,24 +127,29 @@ html[data-sword-transition]::view-transition-new(book-blades) { mix-blend-mode: 
   transform: translate(-50%, -50%) rotate(var(--strike-angle)) scaleX(calc(var(--strike-sign) * var(--cut-direction)));
 }
 
+.theme-book-cut__strike[data-strike="diagonal"] {
+  top: var(--book-cut-y);
+  left: var(--book-cut-x);
+}
+
 .theme-book-cut__strike[data-strike="return"] {
   --strike-angle: var(--return-angle);
   --strike-sign: -1;
-  --strike-delay: 244ms;
-  --strike-tail: 345ms;
+  --strike-delay: 267ms;
+  --strike-tail: 375ms;
 }
 
 .theme-book-cut__strike[data-strike="spine"] {
   --strike-angle: var(--spine-angle);
-  --strike-delay: 442ms;
-  --strike-tail: 385ms;
+  --strike-delay: 508ms;
+  --strike-tail: 415ms;
 }
 
 .theme-book-cut__blade {
   position: absolute;
-  inset: -1.7rem 0;
-  filter: drop-shadow(0 0 .5rem var(--blade-glow));
-  animation: book-blade var(--strike-tail) var(--strike-delay) cubic-bezier(.24,.62,.37,1) both var(--cut-play-state);
+  inset: -2.5rem 0;
+  filter: drop-shadow(0 0 .7rem var(--blade-glow)) drop-shadow(0 0 1.7rem var(--blade-glow));
+  animation: book-blade var(--strike-tail) var(--strike-delay) cubic-bezier(.24,.62,.37,1) both var(--book-cut-state);
 }
 
 .theme-book-cut__blade::before,
@@ -145,7 +161,7 @@ html[data-sword-transition]::view-transition-new(book-blades) { mix-blend-mode: 
 
 .theme-book-cut__blade::before {
   background: linear-gradient(90deg, transparent 10%, var(--blade-glow) 51%, var(--blade-gilt) 84%, var(--blade-core));
-  clip-path: polygon(0 51%, 21% 46%, 56% 40%, 82% 24%, 100% 43%, 81% 62%, 58% 57%, 22% 55%);
+  clip-path: polygon(0 51%, 21% 46%, 56% 35%, 82% 21%, 100% 44%, 81% 66%, 58% 59%, 22% 55%);
 }
 
 .theme-book-cut__blade::after {
@@ -160,53 +176,78 @@ html[data-sword-transition]::view-transition-new(book-blades) { mix-blend-mode: 
   --scrap-spin: 86deg;
   position: absolute;
   inset: 50% auto auto var(--scrap-offset);
-  width: .65rem;
-  height: .4rem;
+  width: .82rem;
+  height: .45rem;
   background: linear-gradient(155deg, var(--blade-core), var(--paper-edge) 56%, var(--paper-shadow));
   clip-path: polygon(0 21%, 100% 0, 77% 66%, 22% 100%);
-  animation: book-scrap 520ms calc(var(--strike-delay) + 98ms) ease-out both var(--cut-play-state);
+  animation: book-scrap 560ms calc(var(--strike-delay) + 94ms) ease-out both var(--book-cut-state);
 }
 
 .theme-book-cut__scrap:nth-of-type(1) { --scrap-offset: 42%; --scrap-x: -2.6rem; --scrap-y: 2.6rem; --scrap-spin: -95deg; }
 .theme-book-cut__scrap:nth-of-type(3) { --scrap-offset: 55%; --scrap-x: 1.4rem; --scrap-y: 4.1rem; --scrap-spin: 170deg; }
 .theme-book-cut__scrap:nth-of-type(4) { --scrap-offset: 62%; --scrap-x: 3.2rem; --scrap-y: -1.5rem; --scrap-spin: 110deg; }
+.theme-book-cut__scrap:nth-of-type(5) { --scrap-offset: 46%; --scrap-x: -.6rem; --scrap-y: -4.2rem; --scrap-spin: -144deg; }
+.theme-book-cut__scrap:nth-of-type(6) { --scrap-offset: 58%; --scrap-x: 4.2rem; --scrap-y: 3.1rem; --scrap-spin: 76deg; }
 
-.theme-book-cut[data-fallback]::before {
+html[data-sword-fallback] .theme-book-cut::before {
   position: absolute;
   inset: 0;
-  background:
-    repeating-linear-gradient(175deg, transparent 0 12px, #d9b48312 13px 14px, transparent 15px 24px),
-    radial-gradient(ellipse at center, var(--cover-ink), #1e1413);
-  animation: book-cover var(--book-cut-duration) ease both var(--cut-play-state);
+  background: var(--book-stage);
+  animation: book-cover var(--book-leaf-motion);
   content: "";
 }
 
-@keyframes book-sheet-split {
-  0% { opacity: 1; transform: none; }
-  11% { --first-cut-gap: 0%; }
-  23% { --first-cut-gap: .4%; }
-  28% { --return-cut-gap: 0%; }
-  40% { --first-cut-gap: .75%; --return-cut-gap: .45%; }
-  45% { --spine-cut-gap: 0%; }
-  52% { opacity: 1; transform: none; }
-  57% { --first-cut-gap: 1.65%; --return-cut-gap: 1.35%; --spine-cut-gap: .9%; }
-  71% { --first-cut-gap: 8%; --return-cut-gap: 7%; --spine-cut-gap: 5%; }
-  88% { opacity: .94; }
-  100% {
-    --first-cut-gap: 55%;
-    --return-cut-gap: 30%;
-    --spine-cut-gap: 24%;
-    opacity: 0;
-    transform: perspective(1100px) translateY(.7rem) rotateX(3deg) scale(1.055);
-  }
+html[data-sword-fallback] .theme-book-cut__rim[data-leaf="lower"] { display: none; }
+
+html[data-sword-fallback] body > main {
+  transform-origin: var(--book-cut-x) var(--book-cut-y);
+  animation: book-fallback-content var(--book-leaf-motion), book-fallback-clip var(--book-leaf-motion);
+}
+
+@keyframes book-upper-leaf {
+  0%, 8% { opacity: 1; transform: none; }
+  19% { transform: translate3d(calc(-3.8vw * var(--cut-direction)), -5.4vh, 0) rotate(calc(-2.6deg * var(--cut-direction))); }
+  23% { transform: translate3d(calc(-4.5vw * var(--cut-direction)), -6.4vh, 0) rotate(calc(-3.3deg * var(--cut-direction))); }
+  36% { transform: translate3d(calc(-7vw * var(--cut-direction)), -10vh, 0) rotate(calc(-4.8deg * var(--cut-direction))); }
+  40% { opacity: 1; transform: translate3d(calc(-8vw * var(--cut-direction)), -12vh, 0) rotate(calc(-5.2deg * var(--cut-direction))); }
+  65%, 100% { opacity: 0; transform: translate3d(calc(-35vw * var(--cut-direction)), -52vh, 0) rotate(calc(-16deg * var(--cut-direction))) scale(.94); }
+}
+
+@keyframes book-lower-leaf {
+  0%, 8% { opacity: 1; transform: none; }
+  19% { transform: translate3d(calc(4.4vw * var(--cut-direction)), 5.7vh, 0) rotate(calc(2.9deg * var(--cut-direction))); }
+  23% { transform: translate3d(calc(5.2vw * var(--cut-direction)), 6.8vh, 0) rotate(calc(3.5deg * var(--cut-direction))); }
+  36% { transform: translate3d(calc(8.6vw * var(--cut-direction)), 10vh, 0) rotate(calc(5.6deg * var(--cut-direction))); }
+  40% { opacity: 1; transform: translate3d(calc(9.8vw * var(--cut-direction)), 12vh, 0) rotate(calc(6.1deg * var(--cut-direction))); }
+  63% { opacity: 0; transform: translate3d(calc(37vw * var(--cut-direction)), 54vh, 0) rotate(calc(16deg * var(--cut-direction))) scale(.94); }
+  65%, 72% { opacity: 0; transform: translate3d(0, 1.45rem, 0) scale(1.025); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes book-turn-clip {
+  0%, 63% { clip-path: var(--lower-leaf-clip); }
+  65%, 100% { clip-path: inset(0); }
+}
+
+@keyframes book-rips {
+  0%, 26% { --return-cut-gap: 0%; }
+  35% { --return-cut-gap: .85%; }
+  42% { --spine-cut-gap: 0%; }
+  62% { --return-cut-gap: 5%; --spine-cut-gap: 4.5%; }
+  67%, 100% { --return-cut-gap: 0%; --spine-cut-gap: 0%; }
+}
+
+@keyframes book-rim-burn {
+  0%, 8%, 65%, 100% { opacity: 0; }
+  13%, 50% { opacity: 1; }
 }
 
 @keyframes book-blade {
-  0% { opacity: 0; clip-path: inset(-1.5rem 100% -1.5rem 0); }
-  16% { opacity: .9; clip-path: inset(-1.5rem 62% -1.5rem 0); }
-  39% { opacity: 1; clip-path: inset(-1.5rem 0 -1.5rem 0); }
-  66% { opacity: .57; clip-path: inset(-1.5rem 0 -1.5rem 17%); }
-  100% { opacity: 0; clip-path: inset(-1.5rem 0 -1.5rem 62%); }
+  0% { opacity: 0; clip-path: inset(-2.6rem 100% -2.6rem 0); }
+  15% { opacity: .94; clip-path: inset(-2.6rem 55% -2.6rem 0); }
+  35% { opacity: 1; clip-path: inset(-2.6rem 0 -2.6rem 0); }
+  63% { opacity: .64; clip-path: inset(-2.6rem 0 -2.6rem 14%); }
+  100% { opacity: 0; clip-path: inset(-2.6rem 0 -2.6rem 62%); }
 }
 
 @keyframes book-scrap {
@@ -215,12 +256,22 @@ html[data-sword-transition]::view-transition-new(book-blades) { mix-blend-mode: 
   100% { opacity: 0; transform: translate(var(--scrap-x), var(--scrap-y)) rotate(var(--scrap-spin)) scale(.8); }
 }
 
-@keyframes book-gutter {
-  0%, 100% { opacity: 0; }
-  19%, 52% { opacity: .76; }
+@keyframes book-fallback-content {
+  0%, 8% { opacity: 1; translate: none; }
+  19% { translate: calc(-3.8vw * var(--cut-direction)) -5.4vh; }
+  34% { translate: calc(-7vw * var(--cut-direction)) -10vh; }
+  62% { opacity: 0; translate: calc(-22vw * var(--cut-direction)) -30vh; }
+  65%, 72% { opacity: 0; translate: 0 1.45rem; }
+  100% { opacity: 1; translate: none; }
+}
+
+@keyframes book-fallback-clip {
+  0%, 9% { clip-path: none; }
+  11%, 63% { clip-path: var(--fallback-leaf-clip); }
+  65%, 100% { clip-path: none; }
 }
 
 @keyframes book-cover {
-  0%, 20%, 100% { opacity: 0; }
-  53%, 65% { opacity: 1; }
+  0%, 12%, 100% { opacity: 0; }
+  64%, 72% { opacity: 1; }
 }

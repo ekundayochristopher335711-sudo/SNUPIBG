@@ -351,6 +351,7 @@ function cutPaper(t: number, from: number, to: number, strength: number, split =
     noiseHit(impact + delay, pan, "bandpass", vary(996 + delay * 4200), 1.4, .32 * strength * (1 - delay * 4), .042);
   }
   if (split) {
+    tone(impact, sfxBus, "triangle", 91, .29, .004, .13);
     noiseHit(impact, sfxBus, "lowpass", 340, .78, .61, .16);
     noiseHit(impact + .095, sfxBus, "bandpass", 680, .8, .36, .18);
   }
