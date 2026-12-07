@@ -18,7 +18,11 @@ export function HeroSigil() {
   return (
     <div className="sigil" onPointerLeave={() => { suspendHover.current = false; }}>
       <h1 id="hero-title" className="sr-only">{site.brand}</h1>
-      <details onToggle={(event) => { if (event.currentTarget.open) sfx("slash"); }}>
+      <details onToggle={(event) => {
+        if (event.currentTarget.open && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          sfx("slash");
+        }
+      }}>
         <summary onClick={(event) => {
           const details = event.currentTarget.closest("details");
           if (!details?.open) return;
@@ -41,8 +45,12 @@ export function HeroSigil() {
             <span className="sigil__name"><Name /></span>
             <span className="sigil__shard sigil__shard--top"><Name /></span>
             <span className="sigil__shard sigil__shard--bottom"><Name /></span>
+            <span className="sigil__shard sigil__shard--left"><Name /></span>
+            <span className="sigil__shard sigil__shard--right"><Name /></span>
             <span className="sigil__dash"><i /></span>
-            <span className="sigil__cut" />
+            <span className="sigil__dash sigil__dash--return"><i /></span>
+            <span className="sigil__cut" onAnimationStart={() => sfx("slash")} />
+            <span className="sigil__cut sigil__cut--return" onAnimationStart={() => sfx("slash")} />
           </span>
           <span className="sr-only sigil__open-label">Reveal channels</span>
           <span className="sigil__close-label">Restore name</span>

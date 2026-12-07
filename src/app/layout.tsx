@@ -19,6 +19,7 @@ import "./gaming.css";
 import "./chronicle.css";
 import "./shadow-chronicle.css";
 import "./site-atmosphere.css";
+import "./theme-reveal.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

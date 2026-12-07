@@ -98,31 +98,68 @@ html { scroll-padding-block: 1rem 6rem; }
 .stream-hero__actions .site-button { font-family: var(--chapter-face); font-size: 1.04rem; }
 .sigil__shard, .sigil__dash, .sigil__cut { position: absolute; opacity: 0; pointer-events: none; }
 .sigil__shard { inset: 0; }
-.sigil__shard--top { clip-path: polygon(0 0, 100% 0, 100% 32%, 0 70%); }
-.sigil__shard--bottom { clip-path: polygon(0 70%, 100% 32%, 100% 100%, 0 100%); }
-.sigil__dash { z-index: 2; inset: -38% auto -4% 0; aspect-ratio: 325 / 300; }
+.sigil__shard--top {
+  clip-path: polygon(0 0, 100% 0, 100% 28%, 50% 50%, 0 28%);
+  --first-shift: .035em, -.05em;
+  --second-shift: .1em, -.25em;
+  --exit-shift: .43em, -.28em;
+  --shard-spin: -9deg;
+}
+.sigil__shard--bottom {
+  clip-path: polygon(0 72%, 50% 50%, 100% 72%, 100% 100%, 0 100%);
+  --first-shift: -.035em, .05em;
+  --second-shift: -.08em, .28em;
+  --exit-shift: -.22em, .7em;
+  --shard-spin: 9deg;
+}
+.sigil__shard--left {
+  clip-path: polygon(0 28%, 50% 50%, 0 72%);
+  --first-shift: .035em, -.05em;
+  --second-shift: -.21em, .02em;
+  --exit-shift: -.6em, .32em;
+  --shard-spin: -13deg;
+}
+.sigil__shard--right {
+  clip-path: polygon(100% 28%, 100% 72%, 50% 50%);
+  --first-shift: -.035em, .05em;
+  --second-shift: .23em, .07em;
+  --exit-shift: .6em, .46em;
+  --shard-spin: 14deg;
+}
+.sigil__dash { z-index: 2; inset: -38% 0 -6%; }
+.sigil__dash--return { scale: -1 1; }
 /* Zed's classic splash, Riot Games / Data Dragon. Crop follows the champion's silhouette. */
 .sigil__dash i {
   display: block;
-  width: 100%; height: 100%;
+  height: 100%;
+  aspect-ratio: 325 / 300;
   background: url("/art/zed-dash.webp") center / cover;
   clip-path: polygon(26% 23%,29% 12%,35% 11%,39% 15%,45% 2%,44% 11%,61% 5%,59% 9%,69% 10%,75% 24%,71% 22%,71% 26%,80% 29%,90% 42%,91% 56%,100% 88%,85% 66%,94% 88%,85% 74%,81% 64%,77% 66%,75% 60%,79% 52%,72% 44%,61% 33%,59% 40%,68% 52%,72% 63%,68% 70%,73% 73%,68% 80%,62% 76%,60% 83%,61% 87%,55% 92%,38% 98%,36% 95%,45% 86%,43% 82%,35% 89%,21% 91%,14% 85%,14% 76%,21% 67%,31% 60%,35% 59%,30% 55%,21% 62%,2% 83%,10% 69%,0 81%,9% 65%,12% 53%,16% 48%,6% 39%,16% 34%,22% 26%,23% 20%);
   filter: saturate(0.55) contrast(1.15);
 }
 .sigil__cut {
   z-index: 3;
-  top: 51%; left: -12%; width: 124%; height: clamp(1.2rem, 4vw, 3.2rem);
-  transform: translateY(-50%) rotate(-6deg);
+  inset: 0 -9%;
+  --blade-trail: #a3251c00;
+  --blade-body: #ec4928;
+  --blade-light: #ffb761;
   filter: drop-shadow(0 0 0.55rem #fd683e) drop-shadow(0 0 1.55rem #ce3721);
+}
+.sigil__cut--return {
+  scale: -1 1;
+  --blade-trail: #c87a2900;
+  --blade-body: #f3963f;
+  --blade-light: #ffe5a8;
+  filter: drop-shadow(0 0 0.5rem #ffbf6d) drop-shadow(0 0 1.4rem #f07b37);
 }
 .sigil__cut::before, .sigil__cut::after { position: absolute; inset: 0; content: ""; }
 .sigil__cut::before {
-  background: linear-gradient(90deg, #a3251c00, #ec4928 48%, #ffb761 82%, #fff0bf);
-  clip-path: polygon(0 60%, 24% 51%, 66% 36%, 100% 9%, 94% 57%, 61% 74%, 24% 73%);
+  background: linear-gradient(90deg, var(--blade-trail), var(--blade-body) 48%, var(--blade-light) 82%, #fff0bf);
+  clip-path: polygon(0 76%, 26% 58%, 61% 37%, 100% 18%, 91% 34%, 61% 57%, 27% 72%);
 }
 .sigil__cut::after {
-  background: linear-gradient(90deg, transparent 2%, #f78c4b 39%, #fff4c8 82%, white);
-  clip-path: polygon(0 60%, 56% 51%, 100% 39%, 94% 49%, 56% 58%);
+  background: linear-gradient(90deg, transparent 2%, var(--blade-light) 43%, #fff4c8 80%, white);
+  clip-path: polygon(0 76%, 54% 47%, 100% 19%, 95% 24%, 54% 51%);
 }
 .sigil summary:hover .sigil__name { color: #fff8e9; }
 .sigil [open] .sigil__close-label {
@@ -321,11 +358,23 @@ html { scroll-padding-block: 1rem 6rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   .scroll-directory[open] { transform-origin: center bottom; animation: open-directory 250ms ease-out both; }
-  .sigil [open] .sigil__shard--top { animation: word-fall-top 1130ms cubic-bezier(.25,.66,.52,1) both; }
-  .sigil [open] .sigil__shard--bottom { animation: word-fall-bottom 1130ms cubic-bezier(.25,.66,.52,1) both; }
-  .sigil [open] .sigil__dash { animation: zed-dash 900ms cubic-bezier(.22,.67,.23,1) both; }
-  .sigil [open] .sigil__cut { animation: name-slash 900ms linear both; }
-  .sigil [open] .sigil__channels { animation: sigils-in 250ms 710ms ease-out both; }
+  .sigil__stage {
+    --first-cut: 85ms;
+    --return-cut: 345ms;
+    --first-impact: 205ms;
+  }
+  .sigil [open] .sigil__name { animation: name-give-way 1ms var(--first-impact) step-end both; }
+  .sigil [open] .sigil__shard { animation: name-shatter 680ms var(--first-impact) cubic-bezier(.24,.68,.32,1) forwards; }
+  .sigil [open] .sigil__dash { animation: zed-dash 390ms var(--first-cut) cubic-bezier(.3,.65,.35,1) both; }
+  .sigil [open] .sigil__dash--return { animation-delay: var(--return-cut); }
+  .sigil [open] .sigil__cut { animation: name-slash 400ms var(--first-cut) cubic-bezier(.3,.65,.35,1) both; }
+  .sigil [open] .sigil__cut--return { animation-delay: var(--return-cut); }
+  .sigil [open] .sigil__channels a { animation: sigils-in 320ms calc(625ms + 36ms * var(--channel-order, 0)) var(--ease-out-expo) both; }
+  .sigil__channels a:nth-child(2) { --channel-order: 1; }
+  .sigil__channels a:nth-child(3) { --channel-order: 2; }
+  .sigil__channels a:nth-child(4) { --channel-order: 3; }
+  .sigil__channels a:nth-child(5) { --channel-order: 4; }
+  .sigil [open] .sigil__channels:focus-within a { animation: none; }
   .scroll-chapter:is([data-scroll-state="open"], [data-scroll-state="closing"]) .bio-scroll__roll {
     transition: grid-template-rows var(--unroll-duration) cubic-bezier(.3,.7,.25,1);
   }
@@ -339,45 +388,30 @@ html { scroll-padding-block: 1rem 6rem; }
   .minion-patrol .minion:nth-child(even) g, .minion-patrol .minion:nth-child(even) .minion__boot { animation-delay: 95ms; }
 }
 @keyframes open-directory { from { clip-path: inset(85% 0 0); opacity: 0.55; } to { clip-path: inset(0); opacity: 1; } }
-@keyframes word-fall-top {
-  0%, 33% { opacity: 1; transform: none; }
-  52% { opacity: 1; transform: translate(.19em,-.14em) rotate(-3deg); }
-  100% { opacity: 0; transform: translate(.68em,.45em) rotate(9deg); }
+@keyframes name-give-way {
+  from { visibility: visible; }
+  to { visibility: hidden; }
 }
-@keyframes word-fall-bottom {
-  0%, 33% { opacity: 1; transform: none; }
-  52% { opacity: 1; transform: translate(-.14em,.16em) rotate(3deg); }
-  100% { opacity: 0; transform: translate(-.55em,.78em) rotate(-11deg); }
+@keyframes name-shatter {
+  0% { opacity: 1; transform: none; }
+  18%, 29% { opacity: 1; transform: translate(var(--first-shift)); }
+  55% { opacity: .84; transform: translate(var(--second-shift)) rotate(calc(var(--shard-spin) * .32)); }
+  100% { opacity: 0; transform: translate(var(--exit-shift)) rotate(var(--shard-spin)); }
 }
 @keyframes zed-dash {
-  0%, 11% { opacity: 0; transform: translate(-65%,20%) scale(.85); }
-  27% { opacity: 1; }
-  49% { opacity: .95; transform: translate(148%,-6%); }
-  100% { opacity: 0; transform: translate(390%,-25%) scale(.95); }
+  0% { opacity: 0; transform: translate3d(-34%, 22%, 0); }
+  24% { opacity: .9; }
+  65% { opacity: .82; }
+  100% { opacity: 0; transform: translate3d(106%, -20%, 0); }
 }
 @keyframes name-slash {
-  0%, 20% { opacity: 0; clip-path: inset(-100% 96% -100% 0); }
-  32% { opacity: .92; clip-path: inset(-100% 50% -100% 0); }
-  46% { opacity: 1; clip-path: inset(-100% 0 -100% 0); }
-  62% { opacity: .8; clip-path: inset(-100% 0 -100% 18%); }
-  100% { opacity: 0; clip-path: inset(-100% 0 -100% 66%); }
+  0% { opacity: 0; clip-path: inset(-100% 100% -100% 0); }
+  18% { opacity: .95; clip-path: inset(-100% 44% -100% 0); }
+  38% { opacity: 1; clip-path: inset(-100% 0 -100% 0); }
+  64% { opacity: .52; clip-path: inset(-100% 0 -100% 12%); }
+  100% { opacity: 0; clip-path: inset(-100% 0 -100% 57%); }
 }
-@keyframes sigils-in { from { opacity: 0; transform: translateY(.7rem); } to { opacity: 1; transform: none; } }
+@keyframes sigils-in { from { opacity: 0; transform: translateY(.75rem) scale(.87); pointer-events: none; } to { opacity: 1; transform: none; pointer-events: auto; } }
 @keyframes patrol-arrive { from { transform: translateX(max(-34vw,-21rem)); } to { transform: none; } }
 @keyframes patrol-bob { 50% { transform: translateY(-1px); } }
 @keyframes patrol-step { 0%,100% { transform: translate(-1px,0); } 50% { transform: translate(2px,-1px); } }
-
-/* The old page splits along the slash to expose the new palette underneath. */
-@property --theme-cleft { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-html[data-sword-transition]::view-transition-group(root), html[data-sword-transition]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html[data-sword-transition]::view-transition-old(root) {
-  z-index: 2; mix-blend-mode: normal;
-  mask-image: linear-gradient(var(--seam-angle, 153deg), black calc(50% - var(--theme-cleft)), transparent calc(50% - var(--theme-cleft)), transparent calc(50% + var(--theme-cleft)), black calc(50% + var(--theme-cleft)));
-  animation: cleave-page 400ms cubic-bezier(.3,.78,.25,1) both;
-}
-@media (orientation: portrait) { html[data-sword-transition] { --seam-angle: 124deg; } }
-@keyframes cleave-page { to { --theme-cleft: 68%; transform: scale(1.045); } }
-.theme-sword-slash > i { position: absolute; inset: 0; background: var(--cut-ink); clip-path: polygon(0 0,100% 0,100% 16%,0 84%); animation: cleave-top 610ms both; }
-.theme-sword-slash > i + i { clip-path: polygon(0 84%,100% 16%,100% 100%,0 100%); animation-name: cleave-bottom; }
-@keyframes cleave-top { 0% { opacity: 0; } 25% { opacity: .86; } 100% { opacity: 0; transform: translate(-3%,-22%); } }
-@keyframes cleave-bottom { 0% { opacity: 0; } 25% { opacity: .86; } 100% { opacity: 0; transform: translate(3%,22%); } }

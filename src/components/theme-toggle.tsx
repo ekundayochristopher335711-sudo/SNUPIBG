@@ -4,9 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/cn";
 import { sfx } from "@/lib/sound";
-import { revealTheme } from "@/lib/theme-reveal";
-
-type Theme = "light" | "dark";
+import { revealTheme, type Theme } from "@/lib/theme-reveal";
 
 function readTheme(): Theme {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -28,8 +26,8 @@ export function setTheme(theme: Theme) {
 }
 
 export function toggleTheme() {
-  sfx("clash");
-  revealTheme(() => setTheme(readTheme() === "dark" ? "light" : "dark"));
+  const next = readTheme() === "dark" ? "light" : "dark";
+  if (revealTheme(next, () => setTheme(next))) sfx("clash");
 }
 
 export function useTheme() {

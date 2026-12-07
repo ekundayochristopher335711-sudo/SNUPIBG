@@ -1,0 +1,119 @@
+@property --sword-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+html[data-sword-transition] {
+  --sword-angle: 26deg;
+  --sword-lean: calc(50dvh * tan(var(--sword-angle)));
+  --sword-bleed: calc(var(--sword-lean) + clamp(3rem, 9vw, 6rem));
+  --sword-direction: 1;
+  --sword-outside: -100%;
+  --sword-motion: var(--sword-duration) cubic-bezier(.53,.08,.23,.99) both;
+  --sword-core: #fff6de;
+  --sword-glow: #ffbe78d4;
+  --sword-trail: #ec7f313e;
+  --sword-veil: #352318;
+}
+
+html[data-sword-transition="dark"] {
+  --sword-direction: -1;
+  --sword-outside: 200%;
+  --sword-core: #fff1e2;
+  --sword-glow: #ff7858d9;
+  --sword-trail: #b72b343e;
+  --sword-veil: #211419;
+}
+
+@media (orientation: portrait) {
+  html[data-sword-transition] { --sword-angle: 12deg; }
+}
+
+/* The moving edge and the clip on the new view share one position and slope. */
+html[data-sword-transition]::view-transition { pointer-events: none; }
+html[data-sword-transition]::view-transition-group(root) { z-index: 1; animation: none; }
+html[data-sword-transition]::view-transition-old(root),
+html[data-sword-transition]::view-transition-new(theme-sword) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+html[data-sword-transition]::view-transition-new(root) {
+  --front: calc(50% + (var(--sword-position) - 50%) * var(--sword-direction));
+  --lean: calc(var(--sword-lean) * var(--sword-direction));
+  z-index: 1;
+  mix-blend-mode: normal;
+  clip-path: polygon(
+    var(--sword-outside) 0,
+    calc(var(--front) + var(--lean)) 0,
+    calc(var(--front) - var(--lean)) 100%,
+    var(--sword-outside) 100%
+  );
+  animation: sword-sweep var(--sword-motion);
+}
+
+html[data-sword-transition]::view-transition-group(theme-sword) {
+  z-index: 2;
+  animation: sword-sweep var(--sword-motion);
+  translate: calc((var(--sword-position) - 50%) * var(--sword-direction));
+}
+
+.theme-sword-slash {
+  position: fixed;
+  z-index: 9990;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.theme-sword-slash:not([data-fallback]) { view-transition-name: theme-sword; }
+
+.theme-sword-slash__edge {
+  position: absolute;
+  inset: 0;
+}
+
+.theme-sword-slash__edge::before,
+.theme-sword-slash__edge::after {
+  position: absolute;
+  inset: 0 auto;
+  left: 50%;
+  width: clamp(5rem, 14vw, 12rem);
+  transform: translateX(-50%) scaleX(var(--sword-direction)) skewX(calc(-1 * var(--sword-angle)));
+  content: "";
+}
+
+.theme-sword-slash__edge::before {
+  background: linear-gradient(90deg,
+    transparent, var(--sword-trail) 26%, var(--sword-glow) 47%,
+    var(--sword-core) 49.5% 50.5%, var(--sword-glow) 52%, transparent 65%);
+}
+
+.theme-sword-slash__edge::after {
+  background: radial-gradient(ellipse 49% 48% at 47% 57%, var(--sword-trail), transparent);
+}
+
+.theme-sword-slash[data-fallback]::before {
+  position: absolute;
+  inset: 0;
+  background: var(--sword-veil);
+  animation: sword-veil var(--sword-duration) ease both;
+  content: "";
+}
+
+.theme-sword-slash[data-fallback] .theme-sword-slash__edge {
+  animation: sword-sweep var(--sword-motion);
+  translate: calc((var(--sword-position) - 50%) * var(--sword-direction));
+}
+
+@keyframes sword-sweep {
+  from { --sword-position: calc(0% - var(--sword-bleed)); }
+  to { --sword-position: calc(100% + var(--sword-bleed)); }
+}
+
+@keyframes sword-veil {
+  0%, 10% { opacity: 0; }
+  38%, 50% { opacity: 1; }
+  100% { opacity: 0; }
+}

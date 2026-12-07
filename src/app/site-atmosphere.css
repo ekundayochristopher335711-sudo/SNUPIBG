@@ -88,6 +88,10 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .site-atmosphere__forest {
+    animation: atmosphere-forest 25s ease-in-out infinite alternate;
+  }
+
   .site-atmosphere__mist::before {
     animation: atmosphere-mist 16s ease-in-out infinite alternate;
   }
@@ -120,6 +124,11 @@ body {
   .site-atmosphere {
     opacity: 0.24;
   }
+}
+
+@keyframes atmosphere-forest {
+  from { translate: -1.6% 1%; }
+  to { translate: 1.6% -1%; }
 }
 
 @keyframes atmosphere-mist {

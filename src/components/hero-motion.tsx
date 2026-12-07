@@ -26,7 +26,9 @@ export function HeroMotion({ children }: { children: React.ReactNode }) {
       onPointerLeave={(event) => centerArtwork(event.currentTarget)}
     >
       <div aria-hidden="true" className="stream-hero__art" />
-      <div aria-hidden="true" className="stream-hero__weather" />
+      <div aria-hidden="true" className="stream-hero__weather">
+        <div className="stream-hero__mist" />
+      </div>
       <div aria-hidden="true" className="stream-hero__shade" />
       {children}
     </section>

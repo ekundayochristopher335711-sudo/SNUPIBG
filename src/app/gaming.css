@@ -220,6 +220,12 @@
   --accent-fg: #26160e;
   --fg: #fff4e7;
   --line-strong: #f4d5b580;
+  --sky-grade: brightness(.86) saturate(1.12);
+  --sky-glow: #b52b2a69;
+  --valley-mist: #a8849847;
+  --low-mist: #66576a65;
+  --rain: #ffd8cb78;
+  --ember: #ff8b51b3;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -229,6 +235,15 @@
   border-bottom: 1px solid #ce6b405c;
   color: var(--fg);
   background: #150b10;
+}
+
+[data-theme="light"] .stream-hero {
+  --sky-grade: sepia(.55) brightness(1.42) saturate(1.27);
+  --sky-glow: #ffc06d80;
+  --valley-mist: #ffdabc60;
+  --low-mist: #c2966d70;
+  --rain: #ffe7bc96;
+  --ember: #ffe0a8c7;
 }
 
 .stream-hero__art, .stream-hero__weather, .stream-hero__shade {
@@ -245,13 +260,8 @@
   position: absolute;
   inset: 0;
   background: url("/art/hero-eclipse.webp") 88% top / cover no-repeat;
-  animation: eclipse-breathe 18s ease-in-out infinite alternate;
+  filter: var(--sky-grade);
   content: "";
-}
-
-@keyframes eclipse-breathe {
-  from { transform: scale(1.03); }
-  to { transform: scale(1.09); }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -264,27 +274,90 @@
 .stream-hero__weather {
   z-index: -2;
   overflow: hidden;
+  background: radial-gradient(ellipse 54% 48% at 85% 14%, var(--sky-glow), transparent 85%);
 }
 
-.stream-hero__weather::before {
+.stream-hero__mist {
   position: absolute;
-  inset: -160px -12% 0;
-  background-image:
-    radial-gradient(ellipse 0.65px 21px at 18px 31px, #fff0de60, transparent),
-    radial-gradient(ellipse 0.55px 14px at 65px 102px, #ffcec058, transparent),
-    radial-gradient(ellipse 0.55px 17px at 40px 61px, #ffe0d76a, transparent),
-    radial-gradient(ellipse 0.65px 23px at 131px 135px, #ffcfb24d, transparent);
-  background-size: 126px 160px, 126px 160px, 173px 160px, 173px 160px;
-  animation: stream-rain 1.35s linear infinite;
+  inset: -10%;
+}
+
+.stream-hero__weather::before, .stream-hero__weather::after,
+.stream-hero__mist::before, .stream-hero__mist::after {
+  position: absolute;
   content: "";
 }
 
-@keyframes stream-rain {
-  from { transform: skewX(-14deg) translateY(0); }
-  to { transform: skewX(-14deg) translateY(160px); }
+.stream-hero__mist::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 42% 12% at 22% 58%, var(--valley-mist), transparent),
+    radial-gradient(ellipse 46% 18% at 73% 68%, var(--valley-mist), transparent);
 }
 
-.stream-hero[data-offscreen] :is(.stream-hero__art, .stream-hero__weather)::before {
+.stream-hero__mist::after {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 49% 12% at 60% 83%, var(--low-mist), transparent),
+    radial-gradient(ellipse 28% 12% at 37% 90%, var(--valley-mist), transparent);
+}
+
+.stream-hero__weather::before {
+  z-index: 1;
+  inset: -176px -17% 0;
+  opacity: .82;
+  background-image:
+    radial-gradient(ellipse .7px 23px at 18px 31px, var(--rain), transparent),
+    radial-gradient(ellipse .55px 16px at 65px 102px, var(--rain), transparent),
+    radial-gradient(ellipse .55px 19px at 40px 61px, var(--rain), transparent),
+    radial-gradient(ellipse .65px 25px at 131px 135px, var(--rain), transparent);
+  background-size: 133px 176px, 133px 176px, 197px 176px, 197px 176px;
+}
+
+.stream-hero__weather::after {
+  z-index: 2;
+  inset: 24% -12% -300px;
+  background:
+    radial-gradient(circle 3px at 46px 58px, var(--ember), transparent),
+    radial-gradient(circle 2.7px at 192px 197px, var(--ember), transparent),
+    radial-gradient(circle 2px at 311px 121px, var(--ember), transparent),
+    radial-gradient(circle 3.5px at 384px 253px, var(--ember), transparent),
+    radial-gradient(circle 2px at 78px 279px, var(--ember), transparent);
+  background-size: 391px 300px, 433px 300px, 359px 300px, 463px 300px, 307px 300px;
+  mask-image: linear-gradient(transparent, #000 36%, #000 66%, transparent 87%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stream-hero__art::before { animation: eclipse-drift 17s ease-in-out infinite alternate; }
+  .stream-hero__weather::before { animation: stream-rain 1.65s linear infinite; }
+  .stream-hero__weather::after { animation: stream-embers 8.5s linear infinite; }
+  .stream-hero__mist::before { animation: storm-mist 13s ease-in-out -6s infinite alternate; }
+  .stream-hero__mist::after { animation: storm-mist 19s ease-in-out -11s infinite alternate-reverse; }
+}
+
+@keyframes eclipse-drift {
+  from { transform: translate3d(-1.55%, .7%, 0) scale(1.08); }
+  45% { transform: translate3d(.5%, -1.25%, 0) scale(1.12); }
+  to { transform: translate3d(1.7%, -.3%, 0) scale(1.13); }
+}
+
+@keyframes storm-mist {
+  from { transform: translate3d(-11%, 2%, 0) scale(.94); opacity: .5; }
+  to { transform: translate3d(12%, -4%, 0) scale(1.16); opacity: 1; }
+}
+
+@keyframes stream-rain {
+  from { transform: skewX(-13deg) translate3d(0, 0, 0); }
+  to { transform: skewX(-13deg) translate3d(0, 176px, 0); }
+}
+
+@keyframes stream-embers {
+  from { transform: skewX(11deg) translate3d(0, 0, 0); }
+  to { transform: skewX(11deg) translate3d(0, -300px, 0); }
+}
+
+.stream-hero[data-offscreen] :is(.stream-hero__art, .stream-hero__weather, .stream-hero__mist)::before,
+.stream-hero[data-offscreen] :is(.stream-hero__weather, .stream-hero__mist)::after {
   animation-play-state: paused;
 }
 .stream-hero__shade {
@@ -888,61 +961,9 @@
   .site-end ul { justify-content: end; }
 }
 
-.theme-sword-slash {
-  --blade-angle: -27deg;
-  position: fixed;
-  inset: 0;
-  z-index: 9990;
-  overflow: hidden;
-  pointer-events: none;
-  animation: sword-fade 610ms linear both;
-}
-
-.theme-sword-slash::before, .theme-sword-slash::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 160vmax;
-  transform: translate(-50%, -50%) rotate(var(--blade-angle));
-  content: "";
-}
-
-.theme-sword-slash::before {
-  height: clamp(1.85rem, 5vw, 4.5rem);
-  background: linear-gradient(180deg, transparent 2%, #d153405e 26%, #f2925cc4 43%, #fff6e1 51% 56%, #f2a560c9 66%, transparent 98%);
-  animation: sword-draw 610ms cubic-bezier(0.18, 0.68, 0.22, 1) both;
-}
-
-.theme-sword-slash::after {
-  height: 3px;
-  background: linear-gradient(90deg, transparent 5%, #ffb875 28%, #fff9ec 57%, #ffce91 78%, transparent 97%);
-  box-shadow: 0 0 16px 4px #f6ae6bb0, 0 0 48px 13px #df533f8c;
-  animation: sword-edge 610ms linear both;
-}
-@keyframes sword-draw {
-  0% { clip-path: polygon(0 53%, 0 53%, 0 53%, 0 54%); }
-  26%, 35% { clip-path: polygon(0 53%, 48% 3%, 100% 53%, 62% 96%); }
-  100% { clip-path: polygon(17% 53%, 52% 44%, 100% 53%, 63% 63%); }
-}
-
-@keyframes sword-edge {
-  0% { clip-path: inset(-40px 100% -40px 0); opacity: 0; }
-  30% { clip-path: inset(-40px 0 -40px 0); opacity: 1; }
-  100% { clip-path: inset(-40px 0 -40px 18%); opacity: 0; }
-}
-
-@keyframes sword-fade {
-  0%, 31% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@media (orientation: portrait) {
-  .theme-sword-slash { --blade-angle: -56deg; }
-}
-
 @media (prefers-reduced-motion: reduce), print {
-  .stream-hero__weather, .theme-sword-slash { display: none; }
-  .stream-hero__art::before { animation: none; }
+  .stream-hero__weather::before, .stream-hero__weather::after { display: none; }
+  .stream-hero__art::before, .stream-hero__mist::before, .stream-hero__mist::after { animation: none; }
   .arena-tile__image, .site-button, .arena-dock__rail a { transition: none; }
   .arena-tile:is(:hover, :focus-within) .arena-tile__image { transform: none; }
 }
