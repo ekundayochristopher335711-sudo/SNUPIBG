@@ -18,7 +18,7 @@ export function SoundToggle({ className }: { className?: string }) {
     <button
       type="button"
       aria-pressed={on}
-      onClick={() => setSound(!on)}
+      onClick={() => setSound(!on || window.__snupiAudio?.state !== "running")}
       title={on ? (language === "bg" ? "Звукът е включен (M за изключване)" : "Sound on (M to mute)") : (language === "bg" ? "Звукът е изключен (M за включване)" : "Sound off (M to turn on)")}
       className={cn(
         "sound-toggle inline-flex items-center justify-center text-fg-muted",

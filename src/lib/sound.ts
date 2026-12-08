@@ -113,8 +113,9 @@ export function installSound() {
     if (target?.closest("[data-menu-open], [data-menu-close]")) sfx("parchment");
     else if (target?.closest(".site-button, .channel-links__item, .site-end a")) sfx("click");
   }, true);
-  const unlock = () => {
+  const unlock = (event: Event) => {
     if (!isSoundOn()) return;
+    if (event.target instanceof Element && event.target.closest(".sound-toggle")) return;
     unlockAudio();
     void load().then((e) => e.start());
     window.removeEventListener("pointerdown", unlock, true);
