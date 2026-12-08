@@ -8,7 +8,7 @@ export const site = {
   location: "Sofia, Bulgaria",
   timeZone: "Europe/Sofia",
   locale: "en_BG",
-  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://snupibg.vercel.app",
   portrait: null as { image: StaticImageData; alt: string; focus: string } | null,
 } as const;
 
