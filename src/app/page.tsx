@@ -1,4 +1,3 @@
-import { CitadelEntrance } from "@/components/citadel-entrance";
 import { Words } from "@/components/language";
 import { BookCover } from "@/components/book-cover";
 import Link from "next/link";
@@ -17,7 +16,6 @@ import { homePageGraph } from "@/lib/schema";
 export default function HomePage() {
   return (
     <>
-      <CitadelEntrance />
       <JsonLd data={homePageGraph()} />
       <HeroMotion>
         <div aria-hidden="true" className="stream-hero__frame" />

@@ -23,7 +23,6 @@ import "./shadow-chronicle.css";
 import "./site-atmosphere.css";
 import "./theme-reveal.css";
 import "./imperial.css";
-import "./entrance.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
