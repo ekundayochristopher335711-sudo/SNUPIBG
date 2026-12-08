@@ -1,5 +1,6 @@
 "use client";
 
+import { Words } from "@/components/language";
 import { useRef } from "react";
 
 import { ChannelMark } from "@/components/channel-mark";
@@ -52,15 +53,15 @@ export function HeroSigil() {
             <span className="sigil__cut" onAnimationStart={() => sfx("slash")} />
             <span className="sigil__cut sigil__cut--return" onAnimationStart={() => sfx("slash-return")} />
           </span>
-          <span className="sr-only sigil__open-label">Reveal channels</span>
-          <span className="sigil__close-label">Restore name</span>
+          <span className="sr-only sigil__open-label"><Words>Reveal channels</Words></span>
+          <span className="sigil__close-label"><Words>Restore name</Words></span>
         </summary>
         <nav className="sigil__channels" aria-label="SNUPI_BG channels">
           {platforms.map((platform) => (
             <a key={platform} href={channelDirectory[platform].href} target="_blank" rel="noreferrer">
               <ChannelMark platform={platform} />
               <span>{channelDirectory[platform].name}</span>
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> <Words>(opens in a new tab)</Words></span>
             </a>
           ))}
         </nav>

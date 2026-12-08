@@ -1,5 +1,6 @@
 "use client";
 
+import { Words } from "@/components/language";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 
 import { ButtonLink } from "@/components/ui";
@@ -82,12 +83,12 @@ function ArenaScene({ game, active }: { game: Game; active: GameSlug | null }) {
 
       </div>
       <div className="arena-scene__copy">
-        <p className="arena-scene__focus">{game.focus}</p>
-        <h3 id={"title-" + game.slug}>{game.title}</h3>
-        <p className="arena-scene__description">{game.description}</p>
+        <p className="arena-scene__focus"><Words>{game.focus}</Words></p>
+        <h3 id={"title-" + game.slug}><Words>{game.title}</Words></h3>
+        <p className="arena-scene__description"><Words>{game.description}</Words></p>
         <div className="arena-scene__actions">
-          <ButtonLink href={game.href} external={game.external}>{game.action}</ButtonLink>
-          {isRift && <ButtonLink href={channels.twitch + "/clips"} variant="ghost" external>Twitch clips</ButtonLink>}
+          <ButtonLink href={game.href} external={game.external}><Words>{game.action}</Words></ButtonLink>
+          {isRift && <ButtonLink href={channels.twitch + "/clips"} variant="ghost" external><Words>Twitch clips</Words></ButtonLink>}
         </div>
       </div>
     </article>
@@ -123,7 +124,7 @@ export function Arena() {
     <section id="arena" className="shell home-section game-arena" aria-labelledby="arena-title"
       data-chronicle="" data-pending={active === null ? "" : undefined}>
       <div className="game-arena__header">
-        <h2 id="arena-title">The Arena</h2>
+        <h2 id="arena-title"><Words>The Arena</Words></h2>
         <div className="game-arena__rule" aria-hidden="true" />
         <nav className="arena-picks" aria-label="Choose a game" role={active ? "tablist" : undefined}>
           {games.map((game, index) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import { useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/cn";
@@ -35,14 +36,15 @@ export function useTheme() {
 
 export function ThemeToggle({ className }: { className?: string }) {
   const theme = useTheme();
+  const language = useLanguage();
   const next = theme === "dark" ? "light" : "dark";
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={`Switch to ${next} theme`}
-      title={`Switch to ${next} theme`}
+      aria-label={language === "bg" ? (next === "light" ? "Включи светлата тема" : "Включи тъмната тема") : `Switch to ${next} theme`}
+      title={language === "bg" ? (next === "light" ? "Включи светлата тема" : "Включи тъмната тема") : `Switch to ${next} theme`}
       className={cn(
         "group relative inline-flex items-center justify-center text-fg-muted",
         className,

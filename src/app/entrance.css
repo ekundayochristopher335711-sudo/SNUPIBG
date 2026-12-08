@@ -1,0 +1,48 @@
+html:has(.citadel-entry[open]) { overflow:hidden; }
+.citadel-entry:not([open]) { display:none; }
+.citadel-entry[open] { position:fixed; inset:0; width:100%; height:100dvh; max-width:none; max-height:none; padding:0; margin:0; border:0; overflow:auto; background:transparent; color:#fff0ce; isolation:isolate; }
+.citadel-entry::backdrop { background:transparent; }
+.entry-panorama,.entry-print,.entry-fragment {position:absolute;inset:0;pointer-events:none}
+.entry-panorama {overflow:hidden;z-index:-1;}
+.entry-print {background:#241211 url('/art/citadel-gate.webp') center/cover no-repeat;}
+.entry-fragment {display:none;background:inherit}
+.entry-panorama::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,#120b08a6,transparent 22%,transparent 41%,#160c0bc9 83%,#130b0b 100%);pointer-events:none;}
+.entry-mast,.entry-skip {position:absolute;top:max(1.4rem,env(safe-area-inset-top));display:flex;align-items:center;gap:.7rem;z-index:3;color:#fff0ce;}
+.entry-mast {left:clamp(1.25rem,5vw,5rem);letter-spacing:.13em;font:700 .88rem/1.2 var(--font-mono),monospace;}
+.entry-mast img {border-radius:50%;}
+.entry-skip {right:clamp(1.25rem,5vw,5rem);min-height:44px;padding:0 .95rem;border:1px solid #b89a6a96;border-radius:2px;background:#201611c9;font-size:.85rem;cursor:pointer;}
+.entry-layout {min-height:100%;display:flex;gap:2rem;align-items:flex-end;justify-content:space-between;padding:6.5rem clamp(1.25rem,6vw,7rem) max(5dvh,2rem);}
+.entry-layout h2 {margin:0 0 .04em;color:#fff0ce;font:500 clamp(4.4rem,9.5vw,10rem)/.93 Georgia,serif;letter-spacing:-.065em;text-shadow:0 4px 26px #180b0a8f;}
+.entry-choices {width:clamp(18rem,25vw,24rem);max-width:100%;padding:1.25rem 1.4rem;background:linear-gradient(125deg,#231813f5,#2c1913f2);border:1px solid #a2824f;color:#faecd1;box-shadow:inset 0 0 0 4px #281a14, inset 0 0 0 5px #a2824f45,0 12px 36px #160a0866;}
+.entry-choices fieldset {border:0;padding:0;margin:0 0 .72rem;min-width:0;}
+.entry-choices legend {padding:0 0 .26rem;color:#e0c195;font:600 .75rem/1.3 system-ui,sans-serif;}
+.entry-choices fieldset div {display:flex;}
+.entry-choices label {position:relative;flex:1;cursor:pointer;}
+.entry-choices input {position:absolute;opacity:0;width:1px;height:1px;}
+.entry-choices label span {display:grid;place-items:center;min-height:42px;border:1px solid #795e43;color:#dbcbaf;font:.94rem system-ui,sans-serif;}
+.entry-choices label + label {margin-left:-1px}
+.entry-choices input:checked + span {position:relative;background:#543723;color:#fff1cf;border-color:#d6aa63;box-shadow:inset 0 -2px #d6aa63;}
+.entry-choices :focus-visible + span,.citadel-entry button:focus-visible {outline:3px solid #fff0ac;outline-offset:2px;z-index:1;}
+.entry-start {display:flex;align-items:center;justify-content:space-between;width:100%;min-height:45px;padding:0 .9rem;background:#e9be79;color:#281810;cursor:pointer;font:700 .96rem system-ui,sans-serif;}
+.entry-start span {font-size:1.6rem;}
+.citadel-entry:not([data-stage="ready"]) .entry-layout,.citadel-entry:not([data-stage="ready"]) .entry-mast {opacity:0;pointer-events:none;transition:opacity .32s;}
+.entry-march {position:absolute;left:50%;bottom:-4%;width:min(61vw,79vh);height:61%;transform:translateX(-50%);animation:gate-march .74s ease-out both;z-index:1;}
+.entry-squad {width:100%;height:100%;background:url('/art/citadel-company.webp') center bottom/contain no-repeat;transform-origin:50% 90%;animation:gate-charge .68s .46s ease-in-out 5 both;}
+.entry-count {position:absolute;bottom:max(1.5rem,5dvh);left:50%;transform:translateX(-50%);white-space:nowrap;background:#21150de8;border:1px solid #b39561;padding:.45rem 1rem;color:#ffe8b7;font:600 .78rem system-ui,sans-serif;letter-spacing:.08em;}
+.entry-print[data-hit] {animation:gate-tremor .25s ease-out;}
+[data-stage="break"] .entry-print {background:none}
+[data-stage="break"] .entry-fragment {display:block;background:#241211 url('/art/citadel-gate.webp') center/cover no-repeat;animation:gate-shatter 1.06s cubic-bezier(.41,.03,.75,.55) both;}
+.entry-fragment:nth-child(1){clip-path:polygon(0 0,51% 0,47% 35%,24% 49%,0 61%);--x:-70%;--r:-12deg}
+.entry-fragment:nth-child(2){clip-path:polygon(0 60%,25% 48%,48% 34%,51% 56%,37% 76%,0 91%);--x:-93%;--r:7deg}
+.entry-fragment:nth-child(3){clip-path:polygon(0 89%,38% 75%,51% 55%,55% 100%,0 100%);--x:-60%;--r:19deg}
+.entry-fragment:nth-child(4){clip-path:polygon(50% 0,100% 0,100% 36%,70% 51%,50% 57%,46% 35%);--x:84%;--r:9deg}
+.entry-fragment:nth-child(5){clip-path:polygon(50% 55%,70% 50%,100% 35%,100% 81%,73% 76%,53% 87%);--x:90%;--r:-12deg}
+.entry-fragment:nth-child(6){clip-path:polygon(52% 85%,73% 75%,100% 80%,100% 100%,54% 100%);--x:63%;--r:-17deg}
+[data-stage="break"] .entry-march,[data-stage="break"] .entry-panorama::after,[data-stage="break"] .entry-count {opacity:0;transition:opacity .65s;}
+@keyframes gate-march {from{translate:0 60%;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes gate-charge {0%,100%{transform:translateY(3%) scale(1.03)}48%{transform:translateY(-6%) scale(.95)}}
+@keyframes gate-tremor {20%{transform:translateY(3px) scale(1.012)}56%{transform:translateX(-2px) scale(1.007)}}
+@keyframes gate-shatter {to{transform:translate(var(--x),32%) rotate(var(--r));opacity:0}}
+@media(max-width:700px){.entry-layout {flex-direction:column;align-items:center;justify-content:flex-end;gap:.9rem;padding-bottom:max(1.5rem,env(safe-area-inset-bottom));}.entry-layout h2{font-size:clamp(2.8rem,14vw,5rem);text-align:center}.entry-choices{width:min(100%,22rem);padding:.85rem 1.1rem}.entry-march{width:95vw;height:55%}.entry-panorama::after{background:linear-gradient(180deg,#11080787,transparent 28%,#1c100c3f 51%,#1c100bf2 99%)}}
+@media(max-height:530px) and (orientation:landscape){.entry-layout{min-height:290px;flex-direction:row;align-items:flex-end;padding-top:3.8rem;padding-bottom:.7rem;}.entry-choices{padding:.65rem 1rem}.entry-layout h2{font-size:3.4rem;}.entry-choices fieldset{margin-bottom:.3rem;}}
+@media(prefers-reduced-motion:reduce){.citadel-entry *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

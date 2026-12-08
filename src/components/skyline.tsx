@@ -1,3 +1,4 @@
+import { Words } from "@/components/language";
 /*
  * A night skyline for film scenes: blocks with lit windows, a water tower, an
  * antenna on the tallest and a SNUPI_BG billboard. Generated on the server
@@ -79,7 +80,7 @@ export function Skyline({ seed, className, moon = true }: { seed: number; classN
         <path d="M-30 0 V-14 M30 0 V-14" className="roof__prop" />
         <rect x="-52" y="-44" width="104" height="30" className="roof__board" />
         <text x="0" y="-23" textAnchor="middle" className="roof__board-text">
-          SNUPI_BG
+          <Words>SNUPI_BG</Words>
         </text>
       </g>
     </svg>

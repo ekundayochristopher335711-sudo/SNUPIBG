@@ -1,5 +1,6 @@
 "use client";
 
+import { Words } from "@/components/language";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
@@ -67,13 +68,13 @@ function ReplayPlayer({ replay, panelId, Title }: { replay: Replay; panelId: str
       <div className="replay-viewer__caption">
         <div>
           <Title id={titleId}>{replay.title}</Title>
-          <p className="replay-viewer__meta">{replay.detail} · {replay.duration}</p>
-          <p>{replay.description}</p>
+          <p className="replay-viewer__meta"><Words>{replay.detail}</Words> · {replay.duration}</p>
+          <p><Words>{replay.description}</Words></p>
         </div>
         <div className="replay-viewer__actions">
-          {playing && <button type="button" className="site-button site-button--outline" onClick={() => setPlaying(false)}>Close player</button>}
+          {playing && <button type="button" className="site-button site-button--outline" onClick={() => setPlaying(false)}><Words>Close player</Words></button>}
           <a href={url} target="_blank" rel="noreferrer" className="link-underline text-sm text-accent">
-            Watch on YouTube <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+            <Words>Watch on YouTube</Words> <span aria-hidden="true">↗</span><span className="sr-only"> <Words>(opens in a new tab)</Words></span>
           </a>
         </div>
       </div>
@@ -115,7 +116,7 @@ export function ReplayLibrary({ replays, deepLinks = false }: { replays: readonl
               </span>
               <span className="replay-viewer__label">
                 <strong>{replay.title}</strong>
-                <span>{replay.detail}</span>
+                <span><Words>{replay.detail}</Words></span>
               </span>
               <span className="replay-viewer__duration">{replay.duration}</span>
             </a>

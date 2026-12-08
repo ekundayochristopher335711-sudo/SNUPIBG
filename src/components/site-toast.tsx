@@ -1,5 +1,6 @@
 "use client";
 
+import { Words } from "@/components/language";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SnupiLogo } from "./brand";
@@ -61,7 +62,7 @@ function PassageGuide() {
     {hint && <div className="solar-toast" data-corner={hint.corner}>
       <div className="guide-seal" aria-hidden="true"><SnupiLogo size={60} /></div>
       <div className="guide-bubble">
-        <p role="status">{hint.text}</p>
+        <p role="status"><Words>{hint.text}</Words></p>
         <button type="button" aria-label="Dismiss guide hint" onClick={() => setHint(null)}>×</button>
       </div>
     </div>}

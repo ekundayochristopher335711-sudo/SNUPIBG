@@ -1,3 +1,4 @@
+import { Words } from "@/components/language";
 import { channelDirectory } from "@/content/site";
 
 import { ChannelMark } from "./channel-mark";
@@ -13,10 +14,10 @@ export function ChannelLinks({ channels }: { channels: readonly (keyof typeof ch
               <ChannelMark platform={platform} />
               <div>
                 <strong>{channel.name}</strong>
-                <p>{channel.detail}</p>
+                <p><Words>{channel.detail}</Words></p>
               </div>
               <span aria-hidden="true">↗</span>
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> <Words>(opens in a new tab)</Words></span>
             </a>
           </li>
         );

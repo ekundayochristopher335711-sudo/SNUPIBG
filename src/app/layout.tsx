@@ -1,3 +1,4 @@
+import { LanguageProvider, Words } from "@/components/language";
 import type { Metadata, Viewport } from "next";
 
 import { ChronicleMotion } from "@/components/chronicle-motion";
@@ -22,6 +23,7 @@ import "./shadow-chronicle.css";
 import "./site-atmosphere.css";
 import "./theme-reveal.css";
 import "./imperial.css";
+import "./entrance.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -71,11 +73,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <DeferRenderScript />
       </head>
       <body className="min-h-dvh">
+        <LanguageProvider>
         <SiteAtmosphere />
         {/* The site-wide WebSite and Person entities; pages refer to them by @id. */}
         <JsonLd data={siteGraph()} />
         <a href="#main" className="skip-link">
-          Skip to content
+          <Words>Skip to content</Words>
         </a>
         <SiteHeader />
         <main id="main" tabIndex={-1} className="outline-none">
@@ -86,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ChronicleMotion />
         <OffscreenPause />
         <ShadowStrike />
+        </LanguageProvider>
       </body>
     </html>
   );

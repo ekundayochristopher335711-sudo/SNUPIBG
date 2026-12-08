@@ -1,5 +1,6 @@
 "use client";
 
+import { Words } from "@/components/language";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -113,7 +114,7 @@ function TwitchScreen({ onFallback }: { onFallback: (reason: Fallback) => void }
   return (
     <div className="watch-screen__embed" aria-busy={loading}>
       <div ref={container} className="watch-screen__frame" />
-      {loading && <p className="watch-screen__connecting" role="status">Connecting to Twitch…</p>}
+      {loading && <p className="watch-screen__connecting" role="status"><Words>Connecting to Twitch…</Words></p>}
     </div>
   );
 }
@@ -159,10 +160,10 @@ export function WatchScreen() {
       <div className="watch-screen">
         <header className="watch-screen__panel">
           <div>
-            <h2 id="watch-title">The Screening Room</h2>
-            <p>Watch Pascal on Twitch or settle in for a saved run.</p>
+            <h2 id="watch-title"><Words>The Screening Room</Words></h2>
+            <p><Words>Watch Pascal on Twitch or settle in for a saved run.</Words></p>
           </div>
-          <Link className="watch-screen__archive" href="/replays">Replay archive <span aria-hidden="true">→</span></Link>
+          <Link className="watch-screen__archive" href="/replays"><Words>Replay archive</Words> <span aria-hidden="true">→</span></Link>
         </header>
         <div className="watch-screen__stage">
           <div className="watch-screen__housing">
@@ -170,7 +171,7 @@ export function WatchScreen() {
               {mode === "poster" && (
                 <button ref={poster} type="button" className="watch-screen__poster" onClick={tuneIn}>
                   <span className="watch-screen__play" aria-hidden="true">▶</span>
-                  <span>Watch here</span>
+                  <span><Words>Watch here</Words></span>
                 </button>
               )}
               {mode === "twitch" && <TwitchScreen onFallback={fallback} />}
@@ -182,24 +183,24 @@ export function WatchScreen() {
               />}
             </div>
             <div className="watch-screen__caption">
-              <span role="status">{reason ? fallbackCopy[reason] : mode === "twitch" ? "Twitch · SNUPI_BG" : mode === "replay" ? featured.title + " · " + featured.detail : "Twitch and osu! replays"}</span>
-              {mode !== "poster" && <button type="button" onClick={closePlayer}>Close player</button>}
+              <span role="status"><Words>{reason ? fallbackCopy[reason] : mode === "twitch" ? "Twitch · SNUPI_BG" : mode === "replay" ? featured.title + " · " + featured.detail : "Twitch and osu! replays"}</Words></span>
+              {mode !== "poster" && <button type="button" onClick={closePlayer}><Words>Close player</Words></button>}
             </div>
           </div>
           <div className="watch-screen__sources" role="group" aria-label="Choose what to watch">
             <a className="watch-screen__source" href={channels.twitch} target="_blank" rel="noreferrer">
               <span className="watch-screen__platform"><ChannelMark platform="twitch" /></span>
-              <span className="watch-screen__source-copy"><strong>Twitch</strong><small>SNUPI_BG channel</small></span>
+              <span className="watch-screen__source-copy"><strong>Twitch</strong><small><Words>SNUPI_BG channel</Words></small></span>
               <span className="watch-screen__source-arrow" aria-hidden="true">↗</span>
             </a>
             <button className="watch-screen__source" type="button" onClick={playReplay} aria-label={"Play " + featured.title}
               aria-pressed={mode === "replay"}>
               <span className="watch-screen__thumbnail"><Image src={featured.image} alt="" width={160} height={90} /><span>{featured.duration}</span></span>
-              <span className="watch-screen__source-copy"><strong>{featured.title}</strong><small>{featured.detail}</small></span>
+              <span className="watch-screen__source-copy"><strong>{featured.title}</strong><small><Words>{featured.detail}</Words></small></span>
               <span className="watch-screen__source-arrow" aria-hidden="true">▶</span>
             </button>
             <a className="watch-screen__external" href={watchReplay(featured.id)} target="_blank" rel="noreferrer">
-              <ChannelMark platform="youtube" /> Open replay on YouTube <span aria-hidden="true">↗</span>
+              <ChannelMark platform="youtube" /> <Words>Open replay on YouTube</Words> <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>

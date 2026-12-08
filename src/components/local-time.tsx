@@ -1,5 +1,6 @@
 "use client";
 
+import { Words } from "@/components/language";
 import { useEffect, useState } from "react";
 
 import { site } from "@/content/site";
@@ -9,7 +10,7 @@ import { site } from "@/content/site";
 let format: Intl.DateTimeFormat | null = null;
 const now = () => (format ??= new Intl.DateTimeFormat("en-GB", { timeZone: site.timeZone, hour: "2-digit", minute: "2-digit" })).format(new Date());
 
-/** The current time in Nigeria, so visitors elsewhere know when I'm likely to reply. */
+/** The current local time in Sofia, so visitors elsewhere know when I'm likely to reply. */
 export function LocalTime() {
   const [time, setTime] = useState<string | null>(null);
 
@@ -27,7 +28,7 @@ export function LocalTime() {
 
   return (
     <span className="tabular-nums" suppressHydrationWarning>
-      {time ?? "--:--"} local time
+      {time ?? "--:--"} <Words>local time</Words>
     </span>
   );
 }

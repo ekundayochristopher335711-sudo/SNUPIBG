@@ -1,5 +1,6 @@
 "use client";
 
+import { Words, useLanguage } from "@/components/language";
 import { useEffect } from "react";
 
 import { cn } from "@/lib/cn";
@@ -11,6 +12,7 @@ import { installSound, setSound, useSound } from "@/lib/sound";
  */
 export function SoundToggle({ className }: { className?: string }) {
   const on = useSound();
+  const language = useLanguage();
   useEffect(() => installSound(), []);
 
   return (
@@ -18,14 +20,14 @@ export function SoundToggle({ className }: { className?: string }) {
       type="button"
       aria-pressed={on}
       onClick={() => setSound(!on)}
-      title={on ? "Sound on (M to mute)" : "Sound off (M to turn on)"}
+      title={on ? (language === "bg" ? "Звукът е включен (M за изключване)" : "Sound on (M to mute)") : (language === "bg" ? "Звукът е изключен (M за включване)" : "Sound off (M to turn on)")}
       className={cn(
         "sound-toggle inline-flex items-center justify-center text-fg-muted",
         on && "text-fg",
         className,
       )}
     >
-      <span className="sr-only">Sound</span>
+      <span className="sr-only"><Words>Sound</Words></span>
       <svg viewBox="0 0 20 20" aria-hidden="true" className="size-[1.125rem]">
         <path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor" />
         {on ? (

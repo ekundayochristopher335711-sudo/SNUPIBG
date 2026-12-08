@@ -1,3 +1,4 @@
+import { Words } from "@/components/language";
 import type { Metadata } from "next";
 
 import { ReplayLibrary } from "@/components/replay-video";
@@ -17,10 +18,10 @@ export default function ReplaysPage() {
     <section className="shell stream-section replay-library" aria-labelledby="replay-heading">
       <header id="cover" className="stream-section__heading section-rail replay-library__heading" data-chronicle="">
         <div>
-          <h1 id="replay-heading" className="page-title">Replays</h1>
-          <p className="page-intro">Full combos and scores from Snupi’s osu! runs.</p>
+          <h1 id="replay-heading" className="page-title"><Words>Replays</Words></h1>
+          <p className="page-intro"><Words>Full combos and scores from Snupi’s osu! runs.</Words></p>
         </div>
-        <ButtonLink href={channels.youtube} external variant="outline">YouTube channel</ButtonLink>
+        <ButtonLink href={channels.youtube} external variant="outline"><Words>YouTube channel</Words></ButtonLink>
       </header>
 
       <ReplayLibrary replays={replays} deepLinks />

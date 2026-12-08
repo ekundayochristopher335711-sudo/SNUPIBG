@@ -1,3 +1,4 @@
+import { Words } from "@/components/language";
 import Image from "next/image";
 
 import { site } from "@/content/site";
@@ -33,7 +34,7 @@ export function Wordmark({ compact = false, narrow = false }: { compact?: boolea
       {/* narrow: on the smallest phones only the crest shows, so the header controls fit. */}
       <span className={narrow ? "hidden flex-col leading-none min-[380px]:flex" : "flex flex-col leading-none"}>
         <span className="font-sans text-[0.9375rem] font-semibold tracking-[0.16em] text-fg">
-          SNUPI<span className="text-accent">_BG</span>
+          SNUPI<span className="text-accent"><Words>_BG</Words></span>
         </span>
         {!compact && (
           <span className="mt-1 hidden font-mono text-[0.625rem] tracking-[0.14em] text-fg-subtle uppercase xs:block">{site.name}</span>

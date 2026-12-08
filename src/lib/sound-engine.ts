@@ -10,7 +10,7 @@
  * A slow D-minor score pairs a soft pad with struck strings and a low drum.
  */
 
-type Sfx = "click" | "whoosh" | "slash" | "slash-return" | "dial" | "dawn" | "dusk" | "parchment" | "drum";
+type Sfx = "gate-hit" | "breach" | "click" | "whoosh" | "slash" | "slash-return" | "dial" | "dawn" | "dusk" | "parchment" | "drum";
 
 const BPM = 74;
 const STEP = 60 / BPM / 4; // a sixteenth note, in seconds
@@ -242,6 +242,14 @@ function bronze(t: number, pitch: number) {
 }
 
 const EFFECTS: Record<Sfx, (t: number) => void> = {
+  "gate-hit": (t) => {
+    tone(t, sfxBus, "sine", vary(73), .56, .004, .36);
+    noiseHit(t, sfxBus, "lowpass", 660, 1, .44, .16);
+  },
+  breach: (t) => {
+    tone(t, sfxBus, "sine", 54, .58, .006, .65);
+    for (const delay of [0, .05, .14, .26]) noiseHit(t + delay, sfxBus, "bandpass", vary(1050), 1, .38, .19);
+  },
   click: (t) => {
     tone(t, sfxBus, "triangle", vary(553), .21, .004, .11);
     tone(t + .013, sfxBus, "sine", vary(829), .11, .004, .17);

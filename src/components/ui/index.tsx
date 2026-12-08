@@ -1,3 +1,4 @@
+import { Words } from "@/components/language";
 import Link from "next/link";
 
 import { cn } from "@/lib/cn";
@@ -24,7 +25,7 @@ export function ButtonLink({ href, children, variant = "solid", external, magnet
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={classes} data-magnetic={magnetic ? "" : undefined}>
         {children}
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only"> <Words>(opens in a new tab)</Words></span>
         {arrow}
       </a>
     );

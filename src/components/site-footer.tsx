@@ -1,3 +1,4 @@
+import { Words } from "@/components/language";
 import Link from "next/link";
 
 import { channelDirectory, nav, site, streamChannels } from "@/content/site";
@@ -29,14 +30,14 @@ export function SiteFooter() {
       <div className="shell site-end__inner">
         <div>
           <Link href="/" className="masthead__brand" aria-label="Snupi BG home"><SnupiLogo size={42} /> <span>{site.brand}</span></Link>
-          <p className="mt-3 text-sm text-fg-muted">{site.location} · <LocalTime /></p>
+          <p className="mt-3 text-sm text-fg-muted"><Words>{site.location}</Words> · <LocalTime /></p>
         </div>
-        <nav aria-label="Footer"><h2 className="footer-label">Explore</h2>
+        <nav aria-label="Footer"><h2 className="footer-label"><Words>Explore</Words></h2>
           <ul>
-            {[{href:"/",label:"Home"},...nav].map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}
+            {[{href:"/",label:"Home"},...nav].map(({ href, label }) => <li key={href}><Link href={href}><Words>{label}</Words></Link></li>)}
           </ul>
         </nav>
-        <div className="footer-channels"><h2 className="footer-label">Find Snupi</h2><ul aria-label="Channels">
+        <div className="footer-channels"><h2 className="footer-label"><Words>Find Snupi</Words></h2><ul aria-label="Channels">
           {([...streamChannels, "discord", "instagram", "linkedin"] as const).map((platform) => <li key={platform}><a aria-label={channelDirectory[platform].name + " (opens in a new tab)"} title={channelDirectory[platform].name} href={channelDirectory[platform].href} target="_blank" rel="noreferrer"><ChannelMark platform={platform} /></a></li>)}
         </ul></div>
       </div>
