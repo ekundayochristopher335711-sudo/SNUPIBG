@@ -155,7 +155,8 @@
 .site-end .footer-channels ul { gap:.35rem; }
 .site-end .footer-channels a { display:grid; place-items:center; height:2.65rem; width:2.65rem; border:1px solid #a98b69; color:#f2dfbf; }
 .site-end a:hover { color:#ffbe62; }
-.footer-city { position:relative; min-height:clamp(12rem,24vw,22rem); overflow:hidden; background:linear-gradient(#130f10,#211722); }
-.footer-city__art { object-fit:cover; object-position:50% 65%; }
+.footer-city { position:relative; min-height:clamp(12rem,24vw,22rem); overflow:hidden; }
+.site-end::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg,#170e10d9 0%,#170e1099 29%,#170e1010 66%); }
+.footer-city__art { z-index:-2; object-fit:cover; object-position:50% 65%; }
 .footer-city .wardens { inset:12% 1% 0; }
 @media(max-width:40rem){.site-end .site-end__inner {grid-template-columns:1fr} .site-end .footer-channels {justify-self:start} .footer-city__art {object-position:68% 75%} }

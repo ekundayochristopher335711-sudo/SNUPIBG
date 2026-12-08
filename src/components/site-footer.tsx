@@ -25,6 +25,7 @@ function MinionPatrol() {
 export function SiteFooter() {
   return (
     <footer className="site-end">
+      <Image src="/art/imperial-citadel.webp" alt="" fill sizes="100vw" className="footer-city__art" />
       <div className="shell site-end__inner">
         <div>
           <Link href="/" className="masthead__brand" aria-label="Snupi BG home"><SnupiLogo size={42} /> <span>{site.brand}</span></Link>
@@ -36,10 +37,10 @@ export function SiteFooter() {
           </ul>
         </nav>
         <div className="footer-channels"><h2 className="footer-label">Find Snupi</h2><ul aria-label="Channels">
-          {([...streamChannels, "discord", "instagram"] as const).map((platform) => <li key={platform}><a aria-label={channelDirectory[platform].name + " (opens in a new tab)"} title={channelDirectory[platform].name} href={channelDirectory[platform].href} target="_blank" rel="noreferrer"><ChannelMark platform={platform} /></a></li>)}
+          {([...streamChannels, "discord", "instagram", "linkedin"] as const).map((platform) => <li key={platform}><a aria-label={channelDirectory[platform].name + " (opens in a new tab)"} title={channelDirectory[platform].name} href={channelDirectory[platform].href} target="_blank" rel="noreferrer"><ChannelMark platform={platform} /></a></li>)}
         </ul></div>
       </div>
-      <div className="footer-city"><Image src="/art/imperial-citadel.webp" alt="" fill sizes="100vw" className="footer-city__art" /><MinionPatrol /></div>
+      <div className="footer-city"><MinionPatrol /></div>
     </footer>
   );
 }

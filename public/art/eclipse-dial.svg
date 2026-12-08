@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+ <defs>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2=".8" gradientUnits="objectBoundingBox"><stop stop-color="#936638"/><stop offset=".27" stop-color="#f8d99c"/><stop offset=".53" stop-color="#936a3f"/><stop offset=".8" stop-color="#ded09c"/><stop offset="1" stop-color="#86613b"/></linearGradient>
+  <g id="arm"><path d="m160 20-7 16 7-3 7 3z" fill="url(#brass)"/><path d="m160 39-6 8 6 4 6-4z"/><path d="M158 55h4m-2-3v9"/></g>
+  <g id="lune"><path d="M158 30a6 6 0 1 0 6 9 7 7 0 0 1-6-9z" fill="url(#brass)"/></g>
+  <g id="truss"><path d="M51 88Q82 31 151 54Q89 47 64 94z"/><circle cx="71" cy="76" r="2"/></g>
+  <g id="marks"><use href="#arm"/><use href="#lune" transform="rotate(22.5 160 160)"/><use href="#arm" transform="rotate(45 160 160)"/><use href="#lune" transform="rotate(67.5 160 160)"/><use href="#truss"/></g>
+ </defs>
+ <g stroke="url(#brass)" stroke-width="1.35">
+  <circle cx="160" cy="160" r="145"/><circle cx="160" cy="160" r="139" stroke-width=".6"/>
+  <circle cx="160" cy="160" r="116" stroke-width="2.2"/><circle cx="160" cy="160" r="111"/>
+  <circle cx="160" cy="160" r="97" stroke-dasharray="1 5"/>
+  <use href="#marks"/><use href="#marks" transform="rotate(90 160 160)"/><use href="#marks" transform="rotate(180 160 160)"/><use href="#marks" transform="rotate(270 160 160)"/>
+ </g>
+</svg>

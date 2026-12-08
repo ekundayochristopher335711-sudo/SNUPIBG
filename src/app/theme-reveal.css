@@ -1,199 +1,94 @@
-.theme-book-cut {
-  --cut-direction: 1;
-  --return: 34deg;
-  --spine: 77deg;
-  --return-angle: calc(var(--return) * var(--cut-direction));
-  --spine-angle: calc(var(--spine) * var(--cut-direction));
-  --blade-core: #fff5dc;
-  --blade-gilt: #ffca85;
-  --blade-glow: #e57b3b;
-  --paper-edge: #eed4a5;
-  --paper-shadow: #795139;
-}
-
-html[data-sword-transition="dark"] .theme-book-cut {
-  --cut-direction: -1;
-  --blade-core: #fff0df;
-  --blade-gilt: #ffac8d;
-  --blade-glow: #e84f42;
-  --paper-edge: #e0bda0;
-  --paper-shadow: #805145;
-}
-
-@media (orientation: portrait) {
-  .theme-book-cut {
-    --return: 42deg;
-    --spine: 80deg;
-  }
-}
-
-/* Each leaf carries visible ink from the page and has its own fixed torn edge. */
-.theme-book-cut {
+.eclipse-transit {
+  --turn: 1;
+  --gold: #e4b96e;
   position: fixed;
-  z-index: 9990;
+  z-index: 10010;
   inset: 0;
+  display: grid;
+  place-items: center;
   overflow: hidden;
   pointer-events: none;
-  animation: book-impact 1ms 1475ms both;
+  isolation: isolate;
+  animation: eclipse-cycle var(--cycle) linear both;
 }
-
-.theme-book-cut__leaf {
-  position:absolute; inset:0; --sign:-1; will-change:transform,opacity;
-  animation: final-separation 745ms 1475ms cubic-bezier(.24,.68,.32,1) both;
-}
-.theme-book-cut__leaf[data-leaf="lower"] { --sign:1; }
-.theme-book-cut__paper { position:absolute; inset:0; overflow:hidden; contain:layout paint; clip-path:var(--spine-left); }
-.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__paper { clip-path:var(--spine-right); }
-.theme-book-cut__scene {
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--book-cut-height);
-  background: linear-gradient(115deg, #ece0c847, #f7eed8b8 58%, #dfc6a459),
-    #eee2cc url("/art/inkwood-background.webp") center / cover no-repeat;
-}
-
-.theme-book-cut__scene[data-palette="dark"] {
-  background-image: linear-gradient(115deg, #171410bb, #18130fec 52%, #161210d9), url("/art/inkwood-background.webp");
-  background-color: #171410;
-}
-
-.theme-book-cut__scene[data-covered] { background-image: none; }
-
-.theme-book-cut__scene > * {
-  position: absolute;
-  margin: 0;
-}
-
-.theme-book-cut__hero {
-  background: linear-gradient(0deg, #110a10 1%, #110a10ee 22%, #110a10b0 43%, #110d1340 63%, transparent 80%),
-    #150b10 url("/art/hero-eclipse.webp") 88% top / cover no-repeat;
-}
-
-.theme-book-cut__scene[data-palette="light"] .theme-book-cut__hero {
-  background-image: linear-gradient(0deg, #110a10 1%, #110a10dd 25%, #30202148 60%, #f9b65d35),
-    url("/art/hero-eclipse.webp");
-}
-
-@media (min-width: 43rem) {
-  .theme-book-cut__hero {
-    background-image: linear-gradient(105deg, #100a10f2 0%, #130b12dd 25%, #160d1691 41%, #2e101f35 57%, transparent 72%),
-      url("/art/hero-eclipse.webp");
-    background-position: center, 65% top;
-  }
-  .theme-book-cut__scene[data-palette="light"] .theme-book-cut__hero {
-    background-image: linear-gradient(105deg, #100a10ef 0%, #130b12d5 29%, #2e101f30 57%, #f9b65d35),
-      url("/art/hero-eclipse.webp");
-  }
-}
-
-.theme-book-cut__screen {
-  background: linear-gradient(15deg, #10090be6, transparent 82%),
-    #100d10 url("/art/warrior.webp") 65% center / cover no-repeat;
-}
-
-.theme-book-cut__parchment { max-width: none; }
-.theme-book-cut__ink { overflow-wrap: break-word; }
-.theme-book-cut__button { display: grid; place-items: center; }
-
-.theme-book-cut__strike {
-  --strike-angle: var(--diagonal-angle);
-  --strike-sign: 1;
-  --strike-delay: 54ms;
-  --strike-tail: 400ms;
-  position: absolute;
-  z-index: 1;
-  inset: 50% auto auto 50%;
-  width: 150vmax;
-  height: 1px;
-  transform: translate(-50%, -50%) rotate(var(--strike-angle)) scaleX(calc(var(--strike-sign) * var(--cut-direction)));
-}
-
-.theme-book-cut__strike[data-strike="diagonal"] {
-  top: var(--book-cut-y);
-  left: var(--book-cut-x);
-}
-
-.theme-book-cut__strike[data-strike="return"] {
-  --strike-angle: var(--return-angle);
-  --strike-sign: -1;
-  --strike-delay: 297ms;
-  --strike-tail: 415ms;
-}
-
-.theme-book-cut__strike[data-strike="spine"] {
-  --strike-angle: var(--spine-angle);
-  --strike-delay: 565ms;
-  --strike-tail: 460ms;
-}
-
-.theme-book-cut__blade {
-  position: absolute;
-  inset: -2.5rem 0;
-  background: radial-gradient(ellipse 48% 34% at 56% 50%, color-mix(in srgb, var(--blade-glow) 55%, transparent), transparent);
-  animation: book-blade var(--strike-tail) var(--strike-delay) cubic-bezier(.24,.62,.37,1) both;
-}
-
-.theme-book-cut__blade::before,
-.theme-book-cut__blade::after {
+.eclipse-transit[data-destination="dark"] { --turn: -1; --gold: #d49b63; }
+.eclipse-veil {
   position: absolute;
   inset: 0;
-  content: "";
+  background: radial-gradient(ellipse at center, #412817 0%, #1c1411 40%, #100e10 75%);
+  mask-image: linear-gradient(#000,#000), radial-gradient(closest-side,#000 72%,transparent);
+  mask-repeat:no-repeat;
+  mask-position:center;
+  mask-composite:subtract;
+  animation: eclipse-nightfall calc(var(--cycle)*.43) ease-in both,
+    eclipse-aperture calc(var(--cycle)*.52) calc(var(--cycle)*.48) cubic-bezier(.55,.03,.63,.81) both;
 }
-
-.theme-book-cut__blade::before {
-  background: linear-gradient(90deg, transparent 10%, var(--blade-glow) 51%, var(--blade-gilt) 84%, var(--blade-core));
-  clip-path: polygon(0 51%, 21% 46%, 56% 35%, 82% 21%, 100% 44%, 81% 66%, 58% 59%, 22% 55%);
+.eclipse-dial {
+  position:relative;
+  width:clamp(10rem,min(54vw,49vh),24rem);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,#261b12 0 48%,#5b3c22 49%,#281e17 50% 60%,#463324 65%,#221912 70%,transparent 71%);
+  box-shadow:0 .8rem 3rem #0007,0 0 3.5rem #d29b461b;
+  animation:eclipse-instrument var(--cycle) ease-in-out both;
 }
-
-.theme-book-cut__blade::after {
-  background: linear-gradient(90deg, transparent 7%, var(--paper-edge) 31%, var(--blade-core) 72%, white 98%);
-  clip-path: polygon(0 51%, 23% 49%, 40% 50%, 61% 47%, 67% 49%, 83% 44%, 100% 45%, 91% 51%, 70% 54%, 57% 52%, 39% 54%);
+.eclipse-scale,.eclipse-engraving,.eclipse-well,.eclipse-pointer { position:absolute; border-radius:50%; }
+.eclipse-scale {
+  inset:0;
+  background:repeating-conic-gradient(from 0deg,#f5d593 0deg .55deg,transparent .65deg 3deg);
+  border:3px double #bb935a;
+  mask:radial-gradient(closest-side,transparent 92%,black 93%);
+  animation:eclipse-scale var(--cycle) cubic-bezier(.19,.7,.3,1) both;
 }
-
-.theme-book-cut__scrap {
-  --scrap-offset: 50%;
-  --scrap-x: 1.6rem;
-  --scrap-y: -2.8rem;
-  --scrap-spin: 86deg;
-  position: absolute;
-  inset: 50% auto auto var(--scrap-offset);
-  width: .82rem;
-  height: .45rem;
-  background: linear-gradient(155deg, var(--blade-core), var(--paper-edge) 56%, var(--paper-shadow));
-  clip-path: polygon(0 21%, 100% 0, 77% 66%, 22% 100%);
-  animation: book-scrap 620ms calc(var(--strike-delay) + 104ms) ease-out both;
+.eclipse-engraving {
+  inset:0;
+  background:url("/art/eclipse-dial.svg") center/contain no-repeat;
+  animation:eclipse-ring var(--cycle) cubic-bezier(.22,.76,.31,1) both;
 }
-
-.theme-book-cut__scrap:nth-of-type(1) { --scrap-offset: 42%; --scrap-x: -2.6rem; --scrap-y: 2.6rem; --scrap-spin: -95deg; }
-.theme-book-cut__scrap:nth-of-type(3) { --scrap-offset: 55%; --scrap-x: 1.4rem; --scrap-y: 4.1rem; --scrap-spin: 170deg; }
-.theme-book-cut__scrap:nth-of-type(4) { --scrap-offset: 62%; --scrap-x: 3.2rem; --scrap-y: -1.5rem; --scrap-spin: 110deg; }
-
-@keyframes book-impact { from, to { opacity: 1; } }
-
-@keyframes book-blade {
-  0% { opacity: 0; clip-path: inset(-2.6rem 100% -2.6rem 0); }
-  15% { opacity: .94; clip-path: inset(-2.6rem 55% -2.6rem 0); }
-  35% { opacity: 1; clip-path: inset(-2.6rem 0 -2.6rem 0); }
-  63% { opacity: .64; clip-path: inset(-2.6rem 0 -2.6rem 14%); }
-  100% { opacity: 0; clip-path: inset(-2.6rem 0 -2.6rem 62%); }
+.eclipse-well {
+  inset:21%;
+  overflow:hidden;
+  background:#170f12;
+  border:3px double #c89861;
+  box-shadow:0 0 0 2px #211714,0 0 0 3px #926e45,inset 0 0 1.5rem #050408;
 }
-
-@keyframes book-scrap {
-  0% { opacity: 0; transform: scale(.22); }
-  19% { opacity: .92; }
-  100% { opacity: 0; transform: translate(var(--scrap-x), var(--scrap-y)) rotate(var(--scrap-spin)) scale(.8); }
+.eclipse-sun,.eclipse-moon { position:absolute; inset:18%; border-radius:50%; }
+.eclipse-sun {
+  background:radial-gradient(circle at 39% 34%,#ffe0a1,#de9a48 63%,#a45830);
+  box-shadow:0 0 .35rem #ffe1a2,0 0 1.4rem #e4a04799;
 }
-
-.theme-book-cut__strike[data-strike="return"] { --strike-delay:710ms; }
-.theme-book-cut__strike[data-strike="spine"] { --strike-delay:1375ms; }
-.theme-book-cut__strike:not([data-strike="spine"])::after {
-  content:""; position:absolute; inset:-1px 12% auto; height:2px;
-  background:linear-gradient(90deg,transparent,#c89865 20%,#fae0b6 54%,#a07c57 85%,transparent);
-  animation:score-paper 570ms calc(var(--strike-delay) + 95ms) both;
+.eclipse-moon {
+  background:radial-gradient(circle at 44% 48%,#201715 10%,#170f12 76%,#715236);
+  animation:eclipse-crossing var(--cycle) cubic-bezier(.4,.02,.32,1) both;
 }
-@keyframes score-paper { from {opacity:0; transform:scaleX(.05)} 28% {opacity:.92} to {opacity:.38; transform:scaleX(1)} }
-@keyframes final-separation {
-  0% {opacity:0; transform:none} 1% {opacity:1; transform:none}
-  42% {opacity:1; transform:translate(calc(var(--sign)*10vw),calc(var(--sign)*-2vh*var(--cut-direction))) rotate(calc(var(--sign)*2deg))}
-  100% {opacity:0; transform:translate(calc(var(--sign)*44vw),calc(16vh - var(--sign)*8vh*var(--cut-direction))) rotate(calc(var(--sign)*12deg))}
+.eclipse-pointer {
+  inset:0;
+  animation:eclipse-bearing var(--cycle) cubic-bezier(.23,.79,.34,1) both;
+}
+.eclipse-pointer::before,.eclipse-pointer::after {
+  content:""; position:absolute; left:48%; top:2%; width:4%; height:17%;
+  clip-path:polygon(50% 100%,0 22%,50% 0,100% 22%);
+  background:linear-gradient(90deg,#6a4526,var(--gold) 56%,#ffe2a2 58%,#997344);
+}
+.eclipse-pointer::after { top:auto; bottom:2%; transform:rotate(180deg); }
+@keyframes eclipse-cycle { 0%,100% { visibility:visible; } }
+@keyframes eclipse-nightfall { from {opacity:0} to {opacity:1} }
+@keyframes eclipse-aperture {
+  0%,9% {mask-size:100% 100%,1px 1px; }
+  100% {mask-size:100% 100%,320vmax 320vmax; }
+}
+@keyframes eclipse-instrument {
+  0% {opacity:0; transform:scale(.65)}
+  23% {opacity:1; transform:scale(.93)}
+  48%,54% {opacity:1; transform:scale(1)}
+  76% {opacity:.93; transform:scale(1.08)}
+  100% {opacity:0; transform:scale(1.23)}
+}
+@keyframes eclipse-scale { from {transform:rotate(calc(-94deg * var(--turn)))} 50%,100% {transform:rotate(0)} }
+@keyframes eclipse-ring { from {transform:rotate(calc(48deg * var(--turn)))} 50%,100% {transform:rotate(0)} }
+@keyframes eclipse-bearing { from {transform:rotate(calc(-126deg * var(--turn)))} 48%,55% {transform:rotate(0)} to {transform:rotate(calc(30deg * var(--turn)))} }
+@keyframes eclipse-crossing {
+  0%,9% { transform:translateX(calc(-182% * var(--turn))) }
+  46%,55% { transform:translateX(0) scale(.96) }
+  100% { transform:translateX(calc(182% * var(--turn))) }
 }

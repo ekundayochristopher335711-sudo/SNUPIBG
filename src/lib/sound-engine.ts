@@ -10,7 +10,7 @@
  * A slow D-minor score pairs a soft pad with struck strings and a low drum.
  */
 
-type Sfx = "click" | "whoosh" | "slash" | "slash-return" | "paper-slice" | "paper-return" | "paper-split" | "parchment" | "drum";
+type Sfx = "click" | "whoosh" | "slash" | "slash-return" | "dial" | "dawn" | "dusk" | "parchment" | "drum";
 
 const BPM = 74;
 const STEP = 60 / BPM / 4; // a sixteenth note, in seconds
@@ -234,20 +234,11 @@ function bladePass(t: number, from: number, to: number, strength: number) {
   return pan;
 }
 
-function cutPaper(t: number, from: number, to: number, strength: number, split = false) {
-  const pan = bladePass(t, from, to, strength);
-  const impact = t + .073;
-  noiseHit(impact, pan, "bandpass", vary(1850), 1.1, .94 * strength, .054);
-  noiseHit(impact + .012, pan, "highpass", vary(3560), .65, .38 * strength, .083);
-  // The fibers tear in short, uneven bursts behind the edge.
-  for (const delay of [.029, .068, .109, .152]) {
-    noiseHit(impact + delay, pan, "bandpass", vary(996 + delay * 4200), 1.4, .32 * strength * (1 - delay * 4), .042);
-  }
-  if (split) {
-    tone(impact, sfxBus, "triangle", 91, .29, .004, .13);
-    noiseHit(impact, sfxBus, "lowpass", 340, .78, .61, .16);
-    noiseHit(impact + .095, sfxBus, "bandpass", 680, .8, .36, .18);
-  }
+// A struck bronze bowl has a low fundamental and quieter, inharmonic partials.
+function bronze(t: number, pitch: number) {
+  tone(t, sfxBus, "sine", pitch, .28, .009, 1.05);
+  tone(t, sfxBus, "sine", pitch * 2.71, .105, .004, .68);
+  tone(t + .008, sfxBus, "sine", pitch * 4.14, .05, .004, .44);
 }
 
 const EFFECTS: Record<Sfx, (t: number) => void> = {
@@ -264,9 +255,14 @@ const EFFECTS: Record<Sfx, (t: number) => void> = {
   },
   slash: (t) => bladePass(t, -.78, .62, .79),
   "slash-return": (t) => bladePass(t, .82, -.72, .91),
-  "paper-slice": (t) => cutPaper(t, -.82, .70, .82),
-  "paper-return": (t) => cutPaper(t, .80, -.76, .89),
-  "paper-split": (t) => cutPaper(t, -.36, .42, 1, true),
+  dial: (t) => {
+    for (const delay of [0, .12, .29]) {
+      noiseHit(t + delay, sfxBus, "bandpass", 1100, 2.2, .16, .055);
+      tone(t + delay, sfxBus, "triangle", 296, .08, .003, .085);
+    }
+  },
+  dawn: (t) => bronze(t, 220),
+  dusk: (t) => bronze(t, 146.83),
   whoosh: (t) => {
     noiseHit(t, sfxBus, "lowpass", 710, .85, .36, .22);
     noiseHit(t + .055, sfxBus, "bandpass", 1690, 1.2, .24, .24);
