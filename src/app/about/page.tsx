@@ -1,3 +1,4 @@
+import { BookCover } from "@/components/book-cover";
 import Image from "next/image";
 
 import { LocalTime } from "@/components/local-time";
@@ -35,8 +36,8 @@ export default function AboutPage() {
         <h2 id="off-stream-heading" className="section-title mb-6">Off-stream</h2>
         <div className="grid gap-5 md:grid-cols-2">
           <article className="feature-surface overflow-hidden">
-            <div className="relative aspect-[2/1]">
-              <Image src={valleyBook.image} alt="" fill sizes="(min-width: 768px) 45vw, 90vw" className="object-cover" />
+            <div className="book-cover-stage">
+              <BookCover />
             </div>
             <div className="p-6">
               <h3 className="text-2xl font-semibold tracking-tight">{valleyBook.title}</h3>

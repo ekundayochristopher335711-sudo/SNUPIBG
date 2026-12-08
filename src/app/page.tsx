@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BookCover } from "@/components/book-cover";
 import Link from "next/link";
 
 import { Arena } from "@/components/arena";
@@ -62,8 +62,8 @@ export default function HomePage() {
 
       <section id="book" className="shell home-section" aria-labelledby="home-book-title">
         <div className="book-preview" data-chronicle="">
-          <div className="book-preview__art">
-            <Image src={valleyBook.image} alt="" fill sizes="(min-width: 43rem) 40vw, 95vw" className="object-cover" />
+          <div className="book-preview__art book-cover-stage">
+            <BookCover />
           </div>
           <div className="book-preview__copy">
             <p className="label">By {site.name} · {valleyBook.format}</p>

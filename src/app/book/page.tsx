@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BookCover } from "@/components/book-cover";
 
 import { ButtonLink } from "@/components/ui";
 import { offStream, valleyBook } from "@/content/gaming";
@@ -25,8 +25,8 @@ export default function BookPage() {
             <ButtonLink href={offStream.book} external variant="outline">Author’s book page</ButtonLink>
           </div>
         </div>
-        <div className="book-hero__art">
-          <Image src={valleyBook.image} alt="Illustration of a crimson and gold rose around a dark astronomical centre" fill sizes="(min-width: 48rem) 75vw, 130vw" className="object-cover" />
+        <div className="book-hero__art book-cover-stage">
+          <BookCover />
         </div>
       </header>
       <div className="home-section book-details">

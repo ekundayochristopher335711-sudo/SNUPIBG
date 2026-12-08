@@ -375,6 +375,20 @@
   border: 3px double #d2a575;
 }
 
+.book-cover-stage {
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  background: radial-gradient(ellipse at 50% 32%, #614332, #251b17 78%);
+}
+
+.book-cover-stage img {
+  display: block;
+  width: min(100%, clamp(11.5rem, 24vw, 18rem));
+  height: auto;
+  box-shadow: 0 .5rem 1.2rem #130c0994;
+}
+
 .book-hero__copy .label {
   letter-spacing: 0.14em;
 }

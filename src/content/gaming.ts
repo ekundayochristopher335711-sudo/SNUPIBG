@@ -57,7 +57,7 @@ export const valleyBook = {
   description: "A story that begins in Sofia and reaches beyond the stars, bringing autobiography, hard science, and cosmic horror together.",
   format: "E-book",
   languages: "English and Bulgarian",
-  image: "/art/rose.webp",
+  image: "/art/pascals-relativity-cover.jpg",
 } as const;
 
 export function watchReplay(id: string) {
