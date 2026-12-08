@@ -14,14 +14,14 @@ export const metadata = pageMetadata({
 export default function CommunityPage() {
   return (
     <section className="shell stream-section" aria-labelledby="community-title">
-      <div className="grid items-center gap-8 md:grid-cols-2">
+      <div className="community-pavilion">
         <div>
           <h1 id="community-title" className="page-title">Community</h1>
           <p className="page-intro">Find Pascal and the community between League of Legends and osu! streams.</p>
           <ButtonLink href={channels.discord} external className="mt-6">Join Discord</ButtonLink>
         </div>
-        <div className="feature-surface relative aspect-[16/10] overflow-hidden">
-          <Image src="/art/temple.webp" alt="An illustrated temple reflected in a lake at dusk" fill sizes="(min-width: 768px) 45vw, 90vw" className="object-cover" />
+        <div className="community-pavilion__art">
+          <Image src="/art/solar-pavilion.webp" alt="A crimson maple and a pavilion overlooking a bridge at sunset" fill unoptimized sizes="100vw" className="object-cover" />
         </div>
       </div>
       <div className="community-directory home-section">

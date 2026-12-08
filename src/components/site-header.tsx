@@ -20,20 +20,37 @@ const menuItems = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     dialogRef.current?.close();
+    const header = headerRef.current;
+    const footer = document.querySelector(".site-end");
+    let frame = 0;
+    function sync() {
+      frame = 0;
+      if (!header) return;
+      header.dataset.position = pathname === "/" && window.scrollY < 72 ? "landing" : "reading";
+      header.hidden = !!footer && footer.getBoundingClientRect().top < innerHeight - 12;
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(sync); }
+    sync();
+    const observer = new IntersectionObserver(schedule);
+    if (footer) observer.observe(footer);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule); window.removeEventListener("resize", schedule); };
   }, [pathname]);
 
   return (
-    <header className="masthead scroll-dock">
+    <header ref={headerRef} data-position={pathname === "/" ? "landing" : "reading"} className="masthead scroll-dock">
       <div className="scroll-dock__rail">
         <Link href="/" className="masthead__brand" aria-label="Snupi BG home">
           <SnupiLogo size={34} />
         </Link>
         <button type="button" data-menu-open aria-label="Open directory" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" className="scroll-dock__directory">
-          Directory
+          <span className="dock-reading-label">Directory</span><span className="dock-landing-label">Explore SNUPI_BG</span>
           <svg viewBox="0 0 22 18" width="20" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M2 4h18M7 9h13M2 14h18" /></svg>
         </button>
         <div className="masthead__tools">

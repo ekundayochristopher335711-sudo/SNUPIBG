@@ -18,7 +18,7 @@ export const games = [
     title: "The Beatmap",
     focus: "osu!standard · Double Time",
     description: "Rhythm, aim, and the chase for a full combo. Watch the runs in the replay archive.",
-    image: "/art/arena-rhythm.webp",
+    image: "/art/bell-courtyard.webp",
     href: "/replays",
     action: "Browse replays",
     external: false,

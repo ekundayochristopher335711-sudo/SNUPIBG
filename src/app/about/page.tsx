@@ -26,8 +26,10 @@ export default function AboutPage() {
           <p className="page-intro">
             Pascal streams League of Legends and osu! from Sofia. He plays Zed on the Rift and chases full combos in osu!standard.
           </p>
+          <p className="page-intro">On the Rift, Pascal plays around Zed’s shadows and the timing of a return. In osu!standard, his Double Time full combos and Hard Rock plays are collected in the replay archive.</p>
+          <p className="page-intro">Beyond gaming, Pascal writes about Sofia, science, and cosmic horror in The Valley of the Roses. His independent study and interactive simulation offer two ways into Pascal’s Relativity, from reading the argument to exploring it on screen.</p>
         </div>
-        <div className="feature-surface relative aspect-square w-full max-w-[18rem] overflow-hidden">
+        <div className="relative aspect-square w-full max-w-[18rem] overflow-hidden">
           <Image src="/art/crest.webp" alt="SNUPI_BG’s illustrated shadow-warrior crest" fill sizes="288px" className="object-contain p-5" />
         </div>
       </header>
@@ -49,6 +51,7 @@ export default function AboutPage() {
             </div>
           </article>
           <article id="relativity" className="feature-surface p-6">
+            <Image src="/art/rose.webp" alt="Gold orbital lines surrounding a crimson astronomical rose" width={1254} height={627} className="research-print" />
             <h3 className="text-2xl font-semibold tracking-tight">Pascal’s Relativity</h3>
             <p className="mt-3 text-fg-muted">Explore Pascal’s independent research and the companion simulation.</p>
             <div className="mt-5 flex flex-wrap gap-3">

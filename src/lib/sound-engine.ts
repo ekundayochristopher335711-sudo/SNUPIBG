@@ -7,18 +7,12 @@
  * before then, and nothing plays without a click or key press first, as
  * browsers require.
  *
- * The score: "Shadow of the Sun", D minor, 100 bpm, 32 bars (about 77 seconds) that
- * loop. Two moods alternate every eight bars:
- *   A  suspense: a filtered pad, a pulsing bass and a clockwork tick
- *   B  action:   drums, brass stabs and a delayed arpeggio over the same bass
- * The chords run i–VI–iv–V (Dm, B♭, Gm, A): the A major chord is the lift
- * that makes it feel heroic. A noise riser leads into each action section.
- * Everything sits low in the mix; it is a score, not a song.
+ * A slow D-minor score pairs a soft pad with struck strings and a low drum.
  */
 
-type Sfx = "click" | "whoosh" | "slash" | "slash-return" | "paper-slice" | "paper-return" | "paper-split";
+type Sfx = "click" | "whoosh" | "slash" | "slash-return" | "paper-slice" | "paper-return" | "paper-split" | "parchment" | "drum";
 
-const BPM = 100;
+const BPM = 74;
 const STEP = 60 / BPM / 4; // a sixteenth note, in seconds
 const BARS = 32;
 const LOOKAHEAD = 0.12; // schedule this far ahead (s)
@@ -66,7 +60,7 @@ function build() {
   master.connect(comp).connect(ctx.destination);
 
   musicBus = ctx.createGain();
-  musicBus.gain.value = 0.55;
+  musicBus.gain.value = 0.32;
   musicBus.connect(master);
   sfxBus = ctx.createGain();
   sfxBus.gain.value = 0.7;
@@ -77,7 +71,7 @@ function build() {
   const delay = ctx.createDelay(1);
   delay.delayTime.value = STEP * 3;
   const fb = ctx.createGain();
-  fb.gain.value = 0.32;
+  fb.gain.value = 0.21;
   const tone = ctx.createBiquadFilter();
   tone.type = "lowpass";
   tone.frequency.value = 2600;
@@ -130,32 +124,6 @@ function tone(t: number, dest: AudioNode, type: OscillatorType, freq: number, pe
   o.stop(t + attack + decay + 0.05);
 }
 
-function kick(t: number) {
-  const c = ctx!;
-  const o = c.createOscillator();
-  o.frequency.setValueAtTime(140, t);
-  o.frequency.exponentialRampToValueAtTime(42, t + 0.22);
-  const g = c.createGain();
-  env(g, t, 0.9, 0.003, 0.3);
-  o.connect(g).connect(musicBus);
-  o.start(t);
-  o.stop(t + 0.35);
-}
-
-function snare(t: number) {
-  noiseHit(t, musicBus, "bandpass", 1900, 0.8, 0.45, 0.16);
-  tone(t, musicBus, "triangle", 185, 0.25, 0.002, 0.09);
-}
-
-/** The clockwork: a tiny metallic tick, like an escapement. */
-function tick(t: number, accent: boolean) {
-  noiseHit(t, musicBus, "bandpass", accent ? 3600 : 5200, 9, accent ? 0.13 : 0.07, 0.03);
-}
-
-function hat(t: number, open: boolean) {
-  noiseHit(t, musicBus, "highpass", 8000, 0.7, open ? 0.08 : 0.05, open ? 0.14 : 0.035);
-}
-
 function bass(t: number, midi: number, len: number) {
   const c = ctx!;
   const o = c.createOscillator();
@@ -200,74 +168,7 @@ function pad(t: number, chord: number[], len: number) {
     }
 }
 
-/** A brass stab: bright, short, the whole chord. */
-function brass(t: number, chord: number[], hold: number) {
-  const c = ctx!;
-  const f = c.createBiquadFilter();
-  f.type = "lowpass";
-  f.Q.value = 2;
-  f.frequency.setValueAtTime(600, t);
-  f.frequency.exponentialRampToValueAtTime(3200, t + 0.04);
-  f.frequency.exponentialRampToValueAtTime(900, t + hold);
-  const g = c.createGain();
-  env(g, t, 0.09, 0.015, hold);
-  f.connect(g).connect(musicBus);
-  for (const n of [...chord, chord[0] + 12])
-    for (const [type, det] of [["sawtooth", -6], ["sawtooth", 7], ["square", 0]] as const) {
-      const o = c.createOscillator();
-      o.type = type;
-      o.frequency.value = hz(n);
-      o.detune.value = det;
-      o.connect(f);
-      o.start(t);
-      o.stop(t + hold + 0.1);
-    }
-}
-
-function arp(t: number, midi: number) {
-  const c = ctx!;
-  const o = c.createOscillator();
-  o.type = "square";
-  o.frequency.value = hz(midi + 12);
-  const f = c.createBiquadFilter();
-  f.type = "lowpass";
-  f.frequency.value = 2200;
-  const g = c.createGain();
-  env(g, t, 0.035, 0.003, 0.14);
-  o.connect(f).connect(g);
-  g.connect(musicBus);
-  g.connect(delayIn);
-  o.start(t);
-  o.stop(t + 0.2);
-}
-
-/** A rising noise sweep, two bars long, into an action section. */
-function riser(t: number, len: number) {
-  const c = ctx!;
-  const src = c.createBufferSource();
-  src.buffer = noise;
-  src.loop = true;
-  const f = c.createBiquadFilter();
-  f.type = "bandpass";
-  f.Q.value = 4;
-  f.frequency.setValueAtTime(300, t);
-  f.frequency.exponentialRampToValueAtTime(6000, t + len);
-  const g = c.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.12, t + len * 0.95);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.05);
-  src.connect(f).connect(g).connect(musicBus);
-  src.start(t);
-  src.stop(t + len + 0.1);
-}
-
-/* ---------------------------------------------------------------- */
-/* The sequencer                                                     */
-/* ---------------------------------------------------------------- */
-
-const BASS = [0, 0, 12, 0, 0, 7, 0, 12, 0, 0, 12, 0, 7, 0, 3, 0]; // offsets from the chord root, per sixteenth
-const BASS_ON = [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1];
-
+/** Schedule one sixteenth of the courtyard score. */
 function playStep(s: number, t: number) {
   const bar = Math.floor(s / 16) % BARS;
   const i = s % 16;
@@ -279,25 +180,16 @@ function playStep(s: number, t: number) {
   // Pad on every two-bar chord change, in the suspense sections (and quietly under the action).
   if (i === 0 && bar % 2 === 0 && (!action || section === 3)) pad(t, chord, STEP * 32);
 
-  // The bass pulse runs throughout; the suspense sections only on the beats.
-  if (BASS_ON[i] && (action || i % 4 === 0 || (section === 2 && i % 2 === 0))) bass(t, root + BASS[i], action ? STEP * 0.9 : STEP * 1.8);
-
-  // Clockwork: ticks on every eighth, accented on the beat.
-  if (i % 2 === 0 && !action) tick(t, i % 4 === 0);
-
-  if (action) {
-    if (i === 0 || i === 6 || i === 10) kick(t);
-    if (i === 4 || i === 12) snare(t);
-    if (i % 2 === 1) hat(t, i === 15);
-    // Brass: a stab on the one and an answer on the "and" of three.
-    if (i === 0) brass(t, chord, 0.32);
-    if (i === 10 && bar % 2 === 1) brass(t, chord, 0.22);
+  if (i === 0 || (action && i === 10)) {
+    bass(t, root, STEP * 2.4);
+    tone(t, musicBus, "sine", hz(root - 12), .16, .012, .42);
   }
-  // The arpeggio: futuristic shimmer in A' and B'.
-  if (section >= 2 && i % 2 === 0) arp(t, [...chord, chord[0] + 12][(i / 2) % 4]);
+  if (i === 3 || i === 11 || (action && i === 14)) {
+    const note = hz(chord[(bar + i) % chord.length] + 12);
+    tone(t, musicBus, "triangle", note, .12, .005, .62);
+    tone(t, delayIn, "sine", note * 2.01, .07, .012, .5);
+  }
 
-  // A riser over the two bars before each action section.
-  if ((bar === 6 || bar === 22) && i === 0) riser(t, STEP * 32);
 }
 
 function schedule() {
@@ -323,7 +215,7 @@ function bladePass(t: number, from: number, to: number, strength: number) {
   edge.type = "bandpass";
   edge.Q.value = .83;
   edge.frequency.setValueAtTime(vary(590), t);
-  edge.frequency.exponentialRampToValueAtTime(vary(4650), t + .059);
+  edge.frequency.exponentialRampToValueAtTime(vary(3450), t + .059);
   edge.frequency.exponentialRampToValueAtTime(vary(1590), t + .18);
 
   const air = c.createGain();
@@ -338,6 +230,7 @@ function bladePass(t: number, from: number, to: number, strength: number) {
   source.start(t, Math.random() * .55);
   source.stop(t + .21);
   tone(t + .058, pan, "triangle", vary(1320), .085 * strength, .003, .045);
+  tone(t + .067, pan, "sine", vary(2104), .086 * strength, .002, .27);
   return pan;
 }
 
@@ -358,33 +251,25 @@ function cutPaper(t: number, from: number, to: number, strength: number, split =
 }
 
 const EFFECTS: Record<Sfx, (t: number) => void> = {
-  // A soft interface click.
-  click: (t) => noiseHit(t, sfxBus, "bandpass", vary(2800), 5, 0.18, 0.025),
-  slash: (t) => bladePass(t, -.58, .64, .72),
-  "slash-return": (t) => bladePass(t, .64, -.58, .78),
-  "paper-slice": (t) => cutPaper(t, -.65, .57, .76),
-  "paper-return": (t) => cutPaper(t, .59, -.66, .85),
-  "paper-split": (t) => cutPaper(t, -.14, .16, 1, true),
-  // A web strand whipping past: a band of noise sweeping up and across.
+  click: (t) => {
+    tone(t, sfxBus, "triangle", vary(553), .21, .004, .11);
+    tone(t + .013, sfxBus, "sine", vary(829), .11, .004, .17);
+  },
+  drum: (t) => {
+    tone(t, sfxBus, "sine", vary(145), .32, .003, .18);
+    noiseHit(t, sfxBus, "bandpass", 930, 1.4, .23, .045);
+  },
+  parchment: (t) => {
+    for (const delay of [0, .054, .122]) noiseHit(t + delay, sfxBus, "bandpass", vary(1150), 1.5, .20, .095);
+  },
+  slash: (t) => bladePass(t, -.78, .62, .79),
+  "slash-return": (t) => bladePass(t, .82, -.72, .91),
+  "paper-slice": (t) => cutPaper(t, -.82, .70, .82),
+  "paper-return": (t) => cutPaper(t, .80, -.76, .89),
+  "paper-split": (t) => cutPaper(t, -.36, .42, 1, true),
   whoosh: (t) => {
-    const c = ctx!;
-    const src = c.createBufferSource();
-    src.buffer = noise;
-    const f = c.createBiquadFilter();
-    f.type = "bandpass";
-    f.Q.value = 3;
-    f.frequency.setValueAtTime(vary(450), t);
-    f.frequency.exponentialRampToValueAtTime(vary(3600), t + 0.3);
-    const p = c.createStereoPanner();
-    p.pan.setValueAtTime(-0.6, t);
-    p.pan.linearRampToValueAtTime(0.6, t + 0.4);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.28, t + 0.1);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
-    src.connect(f).connect(p).connect(g).connect(sfxBus);
-    src.start(t, Math.random() * 0.4);
-    src.stop(t + 0.45);
+    noiseHit(t, sfxBus, "lowpass", 710, .85, .36, .22);
+    noiseHit(t + .055, sfxBus, "bandpass", 1690, 1.2, .24, .24);
   },
 };
 

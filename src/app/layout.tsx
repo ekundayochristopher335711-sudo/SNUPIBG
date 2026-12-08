@@ -4,6 +4,7 @@ import { ChronicleMotion } from "@/components/chronicle-motion";
 import { DeferRenderScript } from "@/components/defer-render-script";
 import { MenuScript } from "@/components/menu-script";
 import { SiteAtmosphere } from "@/components/site-atmosphere";
+import { SiteToast } from "@/components/site-toast";
 import { SiteFooter } from "@/components/site-footer";
 import { OffscreenPause } from "@/components/offscreen-pause";
 import { ShadowStrike } from "@/components/shadow-strike";
@@ -20,6 +21,7 @@ import "./chronicle.css";
 import "./shadow-chronicle.css";
 import "./site-atmosphere.css";
 import "./theme-reveal.css";
+import "./imperial.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -80,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <SiteToast />
         <ChronicleMotion />
         <OffscreenPause />
         <ShadowStrike />

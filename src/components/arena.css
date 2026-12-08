@@ -215,7 +215,7 @@
   place-items: center;
   border: 2px solid #ffe7ef;
   border-radius: 50%;
-  background: #82215dc9;
+  background: #782b20e0;
   box-shadow: 0 0 0 1px #280b28;
   color: white;
   font: 650 clamp(.72rem, 2.2cqw, 1.05rem)/1 var(--font-sans);
@@ -223,19 +223,19 @@
   translate: -50% -50%;
 }
 .arena-note:nth-child(1) { left: 30%; top: 62%; --beat: 0ms; }
-.arena-note:nth-child(2) { left: 42%; top: 42%; --beat: 310ms; }
-.arena-note:nth-child(3) { left: 56%; top: 62%; --beat: 620ms; }
+.arena-note:nth-child(2) { left: 42%; top: 42%; --beat: 780ms; }
+.arena-note:nth-child(3) { left: 56%; top: 62%; --beat: 1560ms; }
 .arena-note::before {
   position: absolute;
   inset: -2px;
-  border: 1.5px solid #ffb7df;
+  border: 1.5px solid #ffe1a3;
   border-radius: 50%;
   opacity: 0;
   content: "";
 }
 .arena-cursor {
   position: absolute; left: 30%; top: 62%; width: 1.7%; aspect-ratio: 1;
-  border-radius: 50%; background: #fff6ce; box-shadow: 0 0 .7rem #ff96bd;
+  border-radius: 50%; background: #fff6ce; box-shadow: 0 0 .7rem #f5a558;
   translate: -50% -50%;
 }
 
@@ -266,7 +266,7 @@
   .game-arena[data-chronicle="entered"] .arena-take { --lead: 550ms; }
   .game-arena[data-chronicle="entered"] .arena-take[data-replay] { --lead: 0ms; }
   .game-arena[data-chronicle="entered"] .arena-echo {
-    animation: arena-shadow-cross 740ms var(--lead) cubic-bezier(.24,.72,.25,1) both;
+    animation: arena-shadow-cross 1900ms var(--lead) cubic-bezier(.24,.72,.25,1) both;
   }
   .arena-echo--out { --travel: 39%; --rise: -3%; }
   .arena-echo--back { --travel: -39%; --rise: 3%; }
@@ -278,7 +278,7 @@
     animation: arena-hit 330ms calc(var(--lead) + var(--beat) + 550ms) ease-out;
   }
   .game-arena[data-chronicle="entered"] .arena-cursor {
-    animation: arena-trace 1040ms calc(var(--lead) + 500ms) linear both;
+    animation: arena-trace 4450ms calc(var(--lead) + 500ms) linear both;
   }
 }
 @media (prefers-reduced-motion: reduce) { .arena-scene__motion { display: none; } }
@@ -305,11 +305,19 @@
   92% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(.97); }
 }
-@keyframes arena-hit { 35% { transform: scale(1.16); background: #bd508f; } }
+@keyframes arena-hit { 35% { transform: scale(1.16); background: #a55729; } }
 @keyframes arena-trace {
   0% { opacity: 0; }
-  8%, 13% { opacity: 1; transform: translate(0, 0); }
-  40%, 43% { transform: translate(706%, -588%); }
-  70%, 86% { opacity: 1; transform: translate(1529%, 0); }
-  100% { opacity: 0; transform: translate(1529%, 0); }
+  3% { opacity: 1; }
+  0%, 4% { left: 30%; top: 62%; }
+  18%, 21% { left: 42%; top: 42%; }
+  35%, 38% { left: 56%; top: 62%; }
+  53%, 56% { left: 71%; top: 40%; }
+  71%, 74% { left: 53%; top: 24%; }
+  89%, 100% { left: 27%; top: 34%; }
+  93% { opacity: 1; }
+  100% { opacity: 0; }
 }
+.arena-note:nth-child(4) { left: 71%; top: 40%; --beat: 2340ms; }
+.arena-note:nth-child(5) { left: 53%; top: 24%; --beat: 3120ms; }
+.arena-note:nth-child(6) { left: 27%; top: 34%; --beat: 3900ms; }

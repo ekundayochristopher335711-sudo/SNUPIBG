@@ -238,3 +238,33 @@ html[data-sword-transition="dark"] .theme-book-cut {
   19% { opacity: .92; }
   100% { opacity: 0; transform: translate(var(--scrap-x), var(--scrap-y)) rotate(var(--scrap-spin)) scale(.8); }
 }
+
+/* Reuse the same two sheets of ink, cutting them along a new axis at each impact. */
+.theme-book-cut { animation-delay: 130ms; }
+.theme-book-cut__leaf, .theme-book-cut__leaf[data-leaf="lower"] {
+  inset: 0; height: 100%; transform-origin: center; --sign: -1;
+  animation: three-cuts var(--book-cut-duration) linear both;
+}
+.theme-book-cut__leaf[data-leaf="lower"] { --sign: 1; }
+.theme-book-cut__leaf .theme-book-cut__scene { top: 0; }
+.theme-book-cut__paper { --a: var(--first-top); --b: var(--return-top); --c: var(--spine-left);
+  animation: cut-axis var(--book-cut-duration) steps(1,end) both; }
+.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__paper { --a: var(--first-bottom); --b: var(--return-bottom); --c: var(--spine-right); }
+.theme-book-cut__paper::after { display: none; }
+.theme-book-cut__strike[data-strike="return"] { --strike-delay: 710ms; }
+.theme-book-cut__strike[data-strike="spine"] { --strike-delay: 1375ms; }
+@keyframes cut-axis { 0% { clip-path: var(--a); } 32% { clip-path: var(--b); } 62% ,100% { clip-path: var(--c); } }
+@keyframes three-cuts {
+  0%,5.8% { opacity: 0; transform: none; }
+  6% { opacity: 1; transform: none; }
+  16% { opacity: 1; transform: translate(0,calc(var(--sign)*9vh)) rotate(calc(var(--sign)*4deg)); }
+  31% { opacity: 0; transform: translate(0,calc(var(--sign)*27vh)) rotate(calc(var(--sign)*9deg)); }
+  32%,34% { opacity: 0; transform: none; }
+  35% { opacity: 1; transform: none; }
+  46% { opacity: 1; transform: translate(calc(-6vw*var(--sign)*var(--cut-direction)),calc(8vh*var(--sign))) rotate(calc(-3deg*var(--sign))); }
+  61% { opacity: 0; transform: translate(calc(-16vw*var(--sign)*var(--cut-direction)),calc(20vh*var(--sign))); }
+  62%,64% { opacity: 0; transform: none; }
+  65% { opacity: 1; transform: none; }
+  78% { opacity: 1; transform: translate(calc(var(--sign)*11vw),0) rotate(calc(var(--sign)*-4deg)); }
+  100% { opacity: 0; transform: translate(calc(var(--sign)*55vw),calc(var(--sign)*7vh)) rotate(calc(var(--sign)*-11deg)); }
+}

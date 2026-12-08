@@ -64,6 +64,7 @@ export function setSound(on: boolean) {
     // Storage can be refused; sound still follows the choice for this page.
   }
   notify();
+  window.dispatchEvent(new CustomEvent("snupi:notice", { detail: on ? "Sound enabled" : "Sound muted" }));
   if (on) void load().then((e) => e.start());
   else if (engine) void engine.then((e) => e.stop());
 }
@@ -89,6 +90,11 @@ export function installSound() {
   if (installed) return;
   installed = true;
 
+  window.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest("[data-menu-open], [data-menu-close]")) sfx("parchment");
+    else if (target?.closest(".site-button, .channel-links__item, .site-end a")) sfx("click");
+  }, true);
   const unlock = () => {
     if (isSoundOn()) void load().then((e) => e.start());
     window.removeEventListener("pointerdown", unlock, true);

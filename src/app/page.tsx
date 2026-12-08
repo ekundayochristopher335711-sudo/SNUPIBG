@@ -83,10 +83,10 @@ export default function HomePage() {
             sunPosition={[0.8, 0.76]}
             sunSize={0.12}
             sunColor="#ae4635"
-            drift={0}
+            drift={0.012} paintIn={2700}
             birds={0}
             scrollDepth={0}
-            dprCap={1}
+            dprCap={1.5}
           >
             <div className="ridge-community__content">
               <h2 id="home-community-title" className="section-title">Between streams</h2>

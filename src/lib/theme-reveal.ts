@@ -2,7 +2,7 @@ import { sfx } from "./sound";
 
 export type Theme = "light" | "dark";
 
-const CUT_DURATION = 1620;
+const CUT_DURATION = 2220;
 const strikes = ["diagonal", "return", "spine"] as const;
 let cutting = false;
 
@@ -34,7 +34,17 @@ function cutGeometry(width: number, height: number, theme: Theme) {
     return ordered.map(([horizontal, vertical]) => `${horizontal.toFixed(2)}% ${(vertical + offset).toFixed(2)}px`).join(", ");
   };
 
+  const returnSlope = Math.tan(34 * Math.PI / 180) * direction;
+  const spineSlope = Math.tan(77 * Math.PI / 180) * direction;
+  const across = nicks.map(([ratio, nick]) => `${ratio * 100}% ${height / 2 + (ratio - .5) * width * returnSlope + nick * 4}px`);
+  const down = nicks.map(([ratio, nick]) => `${width / 2 + (ratio - .5) * height / spineSlope + nick * 4}px ${ratio * 100}%`);
   return {
+    "--first-top": `polygon(0 0,100% 0,${points(0,true)})`,
+    "--first-bottom": `polygon(${points(0)},100% 100%,0 100%)`,
+    "--return-top": `polygon(0 0,100% 0,${across.slice().reverse().join(",")})`,
+    "--return-bottom": `polygon(${across.join(",")},100% 100%,0 100%)`,
+    "--spine-left": `polygon(0 0,${down.join(",")},0 100%)`,
+    "--spine-right": `polygon(100% 0,100% 100%,${down.slice().reverse().join(",")})`,
     "--book-cut-x": `${x * 100 / width}%`,
     "--book-cut-y": `${y * 100 / height}%`,
     "--book-cut-height": `${height}px`,

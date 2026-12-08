@@ -6,6 +6,8 @@ import { ButtonLink } from "@/components/ui";
 import { games } from "@/content/gaming";
 import { channels } from "@/content/site";
 
+import { sfx } from "@/lib/sound";
+import { announce } from "./site-toast";
 import "./arena.css";
 
 type Game = typeof games[number];
@@ -29,6 +31,7 @@ function selectGame(slug: GameSlug) {
   if (window.location.hash === "#" + slug) return;
   window.history.pushState(null, "", "#" + slug);
   window.dispatchEvent(new Event("arena-select"));
+  announce(slug === "osu" ? "The Beatmap selected" : "The Rift selected");
 }
 
 function ArenaScene({ game, active }: { game: Game; active: GameSlug | null }) {
@@ -48,11 +51,11 @@ function ArenaScene({ game, active }: { game: Game; active: GameSlug | null }) {
               <>
                 <i className="arena-echo arena-echo--out" />
                 <i className="arena-echo arena-echo--back" />
-                <i className="arena-blade" />
+                <i className="arena-blade" onAnimationStart={() => sfx("slash")} />
               </>
             ) : (
               <div className="arena-notes">
-                {[1, 2, 3].map((number) => <i className="arena-note" key={number}>{number}</i>)}
+                {[1, 2, 3, 4, 5, 6].map((number) => <i className="arena-note" key={number} onAnimationStart={e => { if (e.animationName === "arena-hit") sfx("drum"); }}>{number}</i>)}
                 <i className="arena-cursor" />
               </div>
             )}
