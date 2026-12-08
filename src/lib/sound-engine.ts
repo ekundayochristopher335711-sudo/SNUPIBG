@@ -277,6 +277,7 @@ const EFFECTS: Record<Sfx, (t: number) => void> = {
 export async function start() {
   const c = build();
   if (c.state !== "running") await c.resume().catch(() => {});
+  if (c.state !== "running") return;
   const t = c.currentTime;
   master.gain.cancelScheduledValues(t);
   master.gain.setValueAtTime(master.gain.value, t);

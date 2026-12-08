@@ -7,8 +7,7 @@ import { cn } from "@/lib/cn";
 import { installSound, setSound, useSound } from "@/lib/sound";
 
 /**
- * The sound switch, always in the header. Off by default; the M key toggles
- * it from anywhere. When on, three bars bounce (on twos) as a level meter.
+ * The sound switch, always in the header. The M key toggles it from anywhere.
  */
 export function SoundToggle({ className }: { className?: string }) {
   const on = useSound();

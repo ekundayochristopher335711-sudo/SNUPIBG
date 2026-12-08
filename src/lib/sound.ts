@@ -5,31 +5,44 @@ import { useSyncExternalStore } from "react";
 import type { Sfx } from "./sound-engine";
 
 /*
- * Sound on or off, remembered across pages and visits. It stays off until the
- * visitor turns it on with the header toggle or M key.
+ * Sound on or off, remembered across pages and visits. The site tries to play
+ * immediately, then resumes at the first gesture if the browser blocks it.
  *
  * This module is tiny and always loaded; the synthesiser (sound-engine.ts)
- * loads only when sound is on. Browsers allow audio only after a click or a
- * key press, so a visitor who chose sound on an earlier visit hears it from
- * their first interaction on this one.
+ * loads only when sound is on. Some browsers require a gesture before audio
+ * can start, even for a visitor who has played sound here before.
  */
 
 const KEY = "snupi-sound";
 export const SOUND_EVENT = "snupi:sound";
 
 type Pref = "on" | "off";
+let fallbackPref: Pref = "on";
 
 function read(): Pref {
   try {
     const saved = localStorage.getItem(KEY);
-    return saved === "on" ? "on" : "off";
+    return saved === "off" || saved === "on" ? saved : fallbackPref;
   } catch {
-    return "off";
+    return fallbackPref;
   }
 }
 
 let engine: Promise<typeof import("./sound-engine")> | null = null;
 const load = () => (engine ??= import("./sound-engine"));
+
+/** Create/resume the context while the browser is handling a user gesture. */
+function unlockAudio() {
+  const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Audio) return;
+  try {
+    const context = window.__snupiAudio ?? new Audio();
+    window.__snupiAudio = context;
+    if (context.state !== "running") void context.resume().catch(() => {});
+  } catch {
+    // Audio can still be enabled later using the switch.
+  }
+}
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
@@ -58,13 +71,17 @@ export function isSoundOn() {
 
 /** Turn sound on or off. Call it from a click or key handler so the browser lets audio start. */
 export function setSound(on: boolean) {
+  fallbackPref = on ? "on" : "off";
   try {
     localStorage.setItem(KEY, on ? "on" : "off");
   } catch {
-    // Storage can be refused; sound still follows the choice for this page.
+    // The in-memory preference still follows the choice for this page.
   }
   notify();
-  if (on) void load().then((e) => e.start());
+  if (on) {
+    unlockAudio();
+    void load().then((e) => e.start());
+  }
   else if (engine) void engine.then((e) => e.stop());
 }
 
@@ -89,17 +106,21 @@ export function installSound() {
   if (installed) return;
   installed = true;
 
+  if (isSoundOn()) void load().then((e) => e.start());
+
   window.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest("[data-menu-open], [data-menu-close]")) sfx("parchment");
     else if (target?.closest(".site-button, .channel-links__item, .site-end a")) sfx("click");
   }, true);
   const unlock = () => {
-    if (isSoundOn()) void load().then((e) => e.start());
+    if (!isSoundOn()) return;
+    unlockAudio();
+    void load().then((e) => e.start());
     window.removeEventListener("pointerdown", unlock, true);
     window.removeEventListener("keydown", unlock, true);
   };
-  // Wait for the first interaction before starting Web Audio.
+  // A browser may reject autoplay until the visitor's first gesture.
   window.addEventListener("pointerdown", unlock, true);
   window.addEventListener("keydown", unlock, true);
   window.addEventListener(SOUND_EVENT, () => {

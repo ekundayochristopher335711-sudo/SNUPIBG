@@ -8,6 +8,7 @@ import { SiteAtmosphere } from "@/components/site-atmosphere";
 import { SiteToast } from "@/components/site-toast";
 import { SiteFooter } from "@/components/site-footer";
 import { OffscreenPause } from "@/components/offscreen-pause";
+import { RefreshPositionScript } from "@/components/refresh-position-script";
 import { ShadowStrike } from "@/components/shadow-strike";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeScript } from "@/components/theme";
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeScript />
         <MenuScript />
         <DeferRenderScript />
+        <RefreshPositionScript />
       </head>
       <body className="min-h-dvh">
         <LanguageProvider>
