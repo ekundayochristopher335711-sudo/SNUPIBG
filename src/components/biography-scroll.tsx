@@ -7,14 +7,14 @@ import { useEffect, useRef, useState } from "react";
 import { sfx } from "@/lib/sound";
 
 const english = [
-  "I’m Pascal Stamatov. On stream I go by Snupi, and I play from Sofia, Bulgaria. In League of Legends I’m usually on Zed. A shadow left behind a few seconds earlier can become an escape route or a way back into the fight.",
-  "In osu!standard, timing takes a different form. I play Double Time and chase full combos. In the replay archive you can follow the cursor through Scarlet Night or see how the jumps change in a Hard Rock run.",
-  "Away from the stream, I write and work on Pascal’s Relativity, my independent research project. The observatory brings the study and its companion simulation together. My book, The Valley of the Roses, starts here in Sofia and follows a more personal thread into science and cosmic horror.",
+  "I’m Pascal Stamatov. On stream I’m Snupi, playing from Sofia, Bulgaria.",
+  "In League of Legends I live in the mid lane as Zed. A shadow cast a moment earlier can become an escape or a killing blow. In osu!standard I chase full combos on Double Time and Hard Rock. The best runs are kept in the replay archive.",
+  "When the stream ends, the other work begins. The Valley of the Roses starts in Sofia and reaches beyond the stars. Behind it is Pascal’s Relativity, my study of a universe inside a black hole. You can read it or explore it in the Observatory.",
 ];
 const bulgarian = [
-  "Казвам се Паскал Стаматов. В стрийма ме познават като Snupi и играя от София. В League of Legends обикновено избирам Зед. Сянка, оставена преди няколко секунди, може да се превърне в път за бягство или да ме върне в боя.",
-  "В osu!standard усетът за време има друга форма. Играя с Double Time и преследвам пълни комбота. В архива можеш да проследиш курсора в Scarlet Night или да видиш как се променят скоковете с Hard Rock.",
-  "Извън стрийма пиша и работя по независимото си изследване за относителността. В обсерваторията ще намериш изследването и симулацията към него. Книгата ми „Долината на розите“ започва тук, в София, и поема по един по-личен път към науката и космическия ужас.",
+  "Казвам се Паскал Стаматов. В стрийма съм Snupi и играя от София, България.",
+  "В League of Legends играя със Зед на средната линия. Сянка, оставена преди миг, може да ми помогне да избягам или да нанеса решаващия удар. В osu!standard преследвам пълни комбота с Double Time и Hard Rock. Най-добрите изпълнения са в архива.",
+  "Когато стриймът свърши, започва другата ми работа. „Долината на розите“ започва в София и стига отвъд звездите. Зад нея стои „Относителността на Паскал“, моето изследване на вселена в черна дупка. Можеш да го прочетеш или да го разгледаш в Обсерваторията.",
 ];
 
 export function BiographyScroll() {
@@ -42,7 +42,7 @@ export function BiographyScroll() {
       if (progress <= .005) ink = 0;
       else if (target > .05 && progress > .08) ink = Math.min(length, ink + dt / 14);
       setLetters(Math.floor(ink));
-      if (Math.abs(target - progress) > .0001 || (target > .05 && ink < length)) frame = requestAnimationFrame(paint);
+      if (Math.abs(target - progress) > .0001 || (target > .08 && ink < length)) frame = requestAnimationFrame(paint);
     }
     function measure() {
       if (!chapter) return;
@@ -81,7 +81,7 @@ export function BiographyScroll() {
             const count = Math.max(0, letters - offset);
             return <p key={index} className="bio-scroll__text" data-writing={count < text.length || undefined}>
               <span className="bio-scroll__print">{text}</span>
-              {count < text.length && <span aria-hidden="true" className="bio-scroll__ink">{text.slice(0, count)}</span>}
+              {count < text.length && <span aria-hidden="true" className="bio-scroll__ink">{text.slice(0, count)}<span className="bio-scroll__unwritten">{text.slice(count)}</span></span>}
             </p>;
           })}
           <footer className="bio-scroll__footer"><Link href="/about" className="ink-link"><Words>Read Pascal’s story ↗</Words></Link><Image src="/art/crest.webp" alt="" width={44} height={44} className="bio-scroll__crest" /></footer>

@@ -2,7 +2,6 @@ import { Words } from "@/components/language";
 import { BookCover } from "@/components/book-cover";
 import Image from "next/image";
 
-import { LocalTime } from "@/components/local-time";
 import { ButtonLink, JsonLd } from "@/components/ui";
 import { offStream, valleyBook } from "@/content/gaming";
 import { site } from "@/content/site";
@@ -19,20 +18,16 @@ export default function AboutPage() {
   return (
     <div className="shell stream-section">
       <JsonLd data={profilePageGraph()} />
-      <header className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_18rem]">
-        <div>
-          <h1 className="page-title"><Words>About Snupi</Words></h1>
-          <p className="mt-4 text-2xl text-fg">{site.name}</p>
-          <p className="mt-2 font-mono text-sm text-fg-muted"><Words>{site.location}</Words> · <LocalTime /></p>
-          <p className="page-intro">
-            <Words>Pascal streams League of Legends and osu! from Sofia. He plays Zed on the Rift and chases full combos in osu!standard.</Words>
-          </p>
-          <p className="page-intro"><Words>On the Rift, Pascal plays around Zed’s shadows and the timing of a return. In osu!standard, his Double Time full combos and Hard Rock plays are collected in the replay archive.</Words></p>
-          <p className="page-intro"><Words>Beyond gaming, Pascal writes about Sofia, science, and cosmic horror in The Valley of the Roses. His independent study and interactive simulation offer two ways into Pascal’s Relativity, from reading the argument to exploring it on screen.</Words></p>
+      <header className="about-intro">
+        <Image src="/art/crest.webp" alt="" width={96} height={96} className="about-intro__crest" />
+        <h1 className="page-title about-intro__title"><Words>About Snupi</Words></h1>
+        <p className="about-intro__byline">{site.name} · <Words>{site.location}</Words></p>
+        <p className="about-intro__handle"><Words>Streaming as SNUPI_BG.</Words></p>
+        <div className="about-intro__copy">
+          <p><Words>On the Rift I’m a mid laner who lives in Zed’s shadows. Mark, swap, return, gone. Ahri and Fizz are there when the shadows aren’t enough. In osu!standard I chase full combos on Double Time and Hard Rock, one jump at a time, and the best runs end up in the replay archive.</Words></p>
+          <p><Words>When the stream ends, the other work begins. The Valley of the Roses starts in Sofia and ends beyond the stars, mixing my own life with hard science and cosmic horror. Behind it is Pascal’s Relativity, my independent study and interactive simulation of a universe living inside a black hole. You can read the theory or play with it.</Words></p>
         </div>
-        <div className="relative aspect-square w-full max-w-[18rem] overflow-hidden">
-          <Image src="/art/crest.webp" alt="SNUPI_BG’s illustrated shadow-warrior crest" fill sizes="288px" className="object-contain p-5" />
-        </div>
+        <p className="about-intro__signoff"><Words>Pull up a chair. The overlord is in.</Words></p>
       </header>
 
       <section aria-labelledby="off-stream-heading" className="stream-section">

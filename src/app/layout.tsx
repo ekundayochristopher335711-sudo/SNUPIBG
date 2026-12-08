@@ -15,7 +15,7 @@ import { JsonLd } from "@/components/ui";
 import { site } from "@/content/site";
 import { siteGraph } from "@/lib/schema";
 
-import { displayFace, displayFaceLight, GeistMono, GeistSans } from "./fonts";
+import { cinzel, cinzelDecorative, cormorant, roboto } from "./fonts";
 import "./globals.css";
 import "./gaming.css";
 import "./chronicle.css";
@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} ${displayFace.variable} ${displayFaceLight.variable}`}
+      className={`${roboto.variable} ${cinzel.variable} ${cormorant.variable} ${cinzelDecorative.variable}`}
     >
       <head>
         <ThemeScript />

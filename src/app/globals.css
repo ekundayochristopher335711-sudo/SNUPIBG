@@ -79,11 +79,10 @@
   --color-input: var(--line-strong);
   --color-ring: var(--accent);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
-  /* The display face. "serif" is kept as the utility name so existing headings switch over in one place. */
-  --font-display: var(--font-display-face), Impact, "Arial Narrow", sans-serif;
-  --font-serif: var(--font-display);
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+  --font-mono: var(--font-roboto), system-ui, sans-serif;
+  --font-display: var(--font-cinzel), var(--font-cormorant), serif;
+  --font-serif: var(--font-cormorant), serif;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 
@@ -149,24 +148,8 @@
     text-wrap: balance;
   }
 
-  /*
-   * Display lettering. Headings use the heavy weight; longer passages set in
-   * this face use the lighter cut for readability.
-   */
   .font-serif {
-    font-weight: 900;
-    text-transform: uppercase;
-    font-synthesis: none;
-  }
-  :where(p, li, blockquote, dd).font-serif {
-    font-family: var(--font-display-light), var(--font-display);
     font-weight: 700;
-    text-transform: none;
-    letter-spacing: 0.005em;
-  }
-  .font-serif em,
-  .font-serif i {
-    font-style: normal;
   }
 
   p {
@@ -203,7 +186,7 @@
     }
   }
 
-  /* Technical-drawing label: small, monospaced, tracked. */
+  /* Small, tracked labels. */
   .label {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
