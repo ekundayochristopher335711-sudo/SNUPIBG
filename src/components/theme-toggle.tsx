@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 
-import { announce } from "./site-toast";
 import { cn } from "@/lib/cn";
 import { revealTheme, type Theme } from "@/lib/theme-reveal";
 
@@ -18,7 +17,6 @@ function subscribe(onChange: () => void) {
 
 export function setTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
-  announce(theme === "light" ? "Light theme enabled" : "Dark theme enabled");
   try {
     localStorage.setItem("theme", theme);
   } catch {

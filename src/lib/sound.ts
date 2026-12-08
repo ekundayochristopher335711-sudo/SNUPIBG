@@ -64,7 +64,6 @@ export function setSound(on: boolean) {
     // Storage can be refused; sound still follows the choice for this page.
   }
   notify();
-  window.dispatchEvent(new CustomEvent("snupi:notice", { detail: on ? "Sound enabled" : "Sound muted" }));
   if (on) void load().then((e) => e.start());
   else if (engine) void engine.then((e) => e.stop());
 }

@@ -41,8 +41,15 @@
 .community-pavilion__art img { object-position:75% center; }
 .community-pavilion__art::after { position:absolute; inset:0; content:""; background:linear-gradient(80deg,#1e0c0bee,transparent 80%); }
 .community-pavilion .page-title,.community-pavilion .page-intro { color:#fff1d8; max-width:37ch; }
-.solar-toast { position:fixed; z-index:10000; display:flex; align-items:center; gap:.6rem; justify-content:space-between; width:min(18rem,calc(100vw - 2rem)); padding:.6rem .7rem .6rem 1rem; min-height:3.75rem; border:1px solid #d8a366; color:#fff3d8; background:linear-gradient(90deg,#230c0ecf,#230c0e38),url("/art/solar-pavilion.webp") center/cover; box-shadow:0 .5rem 1.4rem #16090766; font:650 .84rem var(--font-sans); }
-.solar-toast button { cursor:pointer; min-width:2.4rem; min-height:2.4rem; color:white; background:#21100bbd; font-size:1.2rem; }
+.solar-toast { position:fixed; z-index:10000; display:flex; align-items:flex-end; gap:.35rem; width:min(21rem,calc(100vw - 2rem)); pointer-events:none; }
+.guide-seal { flex:0 0 3.45rem; aspect-ratio:1; display:grid; place-items:center; border:2px solid #c49852; border-radius:50%; background:radial-gradient(circle at 40% 25%,#743d25,#231518 72%); box-shadow:0 3px 0 #5c281c,0 4px 9px #110a0b72; }
+.guide-seal img { width:100%; height:100%; object-fit:contain; }
+.guide-bubble { position:relative; flex:1; margin-bottom:.65rem; padding:.85rem 2rem .85rem 1rem; border:2px solid #39251d; border-radius:1rem 1rem 1rem .3rem; background:linear-gradient(120deg,#fff4dc,#ebd4ad); color:#302017; box-shadow:1px 4px 0 #8c422b,0 6px 14px #12090a55; font:550 .89rem/1.45 var(--font-sans); }
+.guide-bubble::before { content:""; position:absolute; left:-.41rem; bottom:.58rem; width:.68rem; height:.68rem; transform:rotate(45deg); background:#fbecd2; border:solid #39251d; border-width:0 0 2px 2px; }
+.guide-bubble button { pointer-events:auto; position:absolute; right:0; top:0; width:2rem; height:2rem; border-radius:50%; background:transparent; color:#653c26; font-size:1.2rem; cursor:pointer; }
+.solar-toast[data-corner="0"],.solar-toast[data-corner="3"] { flex-direction:row-reverse; }
+.solar-toast:is([data-corner="0"],[data-corner="3"]) .guide-bubble { border-radius:1rem 1rem .3rem 1rem; }
+.solar-toast:is([data-corner="0"],[data-corner="3"]) .guide-bubble::before { left:auto; right:-.41rem; transform:rotate(225deg); background:#ecd6af; }
 .solar-toast[data-corner="0"],.solar-toast[data-corner="1"] { top:max(4.4rem,env(safe-area-inset-top)); }
 .solar-toast[data-corner="2"],.solar-toast[data-corner="3"] { bottom:max(4.4rem,env(safe-area-inset-bottom)); }
 .solar-toast[data-corner="0"],.solar-toast[data-corner="3"] { right:1rem; }
