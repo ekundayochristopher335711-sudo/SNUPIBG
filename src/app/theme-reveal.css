@@ -1,14 +1,9 @@
-html[data-sword-transition] {
+.theme-book-cut {
   --cut-direction: 1;
   --return: 34deg;
   --spine: 77deg;
   --return-angle: calc(var(--return) * var(--cut-direction));
   --spine-angle: calc(var(--spine) * var(--cut-direction));
-  --book-cut-state: paused;
-  --book-first-upper: 5.4vh;
-  --book-first-lower: 5.7vh;
-  --book-wide-gap: 13vh;
-  --book-motion: var(--book-cut-duration) cubic-bezier(.24,.71,.34,1) both var(--book-cut-state);
   --blade-core: #fff5dc;
   --blade-gilt: #ffca85;
   --blade-glow: #e57b3b;
@@ -16,9 +11,7 @@ html[data-sword-transition] {
   --paper-shadow: #795139;
 }
 
-html[data-sword-playing] { --book-cut-state: running; }
-
-html[data-sword-transition="dark"] {
+html[data-sword-transition="dark"] .theme-book-cut {
   --cut-direction: -1;
   --blade-core: #fff0df;
   --blade-gilt: #ffac8d;
@@ -28,70 +21,107 @@ html[data-sword-transition="dark"] {
 }
 
 @media (orientation: portrait) {
-  html[data-sword-transition] {
+  .theme-book-cut {
     --return: 42deg;
     --spine: 80deg;
   }
 }
 
-/* Open a seam in the outgoing capture over the live incoming page. */
-html[data-sword-transition]::view-transition {
-  pointer-events: none;
-  overflow: hidden;
-}
-html[data-sword-transition]::view-transition-group(root) { z-index: 1; animation: none; }
-html[data-sword-transition]::view-transition-new(root) { z-index: 0; mix-blend-mode: normal; animation: none; }
-
-html[data-sword-transition]::view-transition-old(root) {
-  z-index: 1;
-  mix-blend-mode: normal;
-  transform-origin: var(--book-cut-x) var(--book-cut-y);
-  animation: book-open var(--book-motion), book-drift var(--book-motion);
-}
-
-html[data-sword-transition]::view-transition-group(book-blades) { z-index: 2; animation: none; }
-html[data-sword-transition]::view-transition-new(book-blades) { mix-blend-mode: normal; animation: none; }
-
+/* Each leaf carries visible ink from the page and has its own fixed torn edge. */
 .theme-book-cut {
   position: fixed;
   z-index: 9990;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  animation: book-impact 1ms 130ms both;
 }
 
-html:not([data-sword-fallback]) .theme-book-cut { view-transition-name: book-blades; }
+.theme-book-cut__leaf {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--paper-upper-height);
+  overflow: hidden;
+  contain: layout paint;
+  transform-origin: var(--book-cut-x) var(--paper-upper-pivot);
+  clip-path: var(--upper-paper);
+  animation: book-upper-tear var(--book-cut-duration) cubic-bezier(.24,.71,.34,1) both;
+}
 
-.theme-book-cut__seam {
+.theme-book-cut__leaf[data-leaf="lower"] {
+  inset: var(--paper-lower-start) 0 0;
+  height: auto;
+  transform-origin: var(--book-cut-x) var(--paper-lower-pivot);
+  clip-path: var(--lower-paper);
+  animation-name: book-lower-tear;
+}
+
+.theme-book-cut__scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--book-cut-height);
+  background: linear-gradient(115deg, #ece0c847, #f7eed8b8 58%, #dfc6a459),
+    #eee2cc url("/art/inkwood-background.webp") center / cover no-repeat;
+}
+
+.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__scene {
+  top: calc(-1 * var(--paper-lower-start));
+}
+
+.theme-book-cut__scene[data-palette="dark"] {
+  background-image: linear-gradient(115deg, #171410bb, #18130fec 52%, #161210d9), url("/art/inkwood-background.webp");
+  background-color: #171410;
+}
+
+.theme-book-cut__scene[data-covered] { background-image: none; }
+
+.theme-book-cut__scene > * {
+  position: absolute;
+  margin: 0;
+}
+
+.theme-book-cut__hero {
+  background: linear-gradient(0deg, #110a10 1%, #110a10ee 22%, #110a10b0 43%, #110d1340 63%, transparent 80%),
+    #150b10 url("/art/hero-eclipse.webp") 88% top / cover no-repeat;
+}
+
+.theme-book-cut__scene[data-palette="light"] .theme-book-cut__hero {
+  background-image: linear-gradient(0deg, #110a10 1%, #110a10dd 25%, #30202148 60%, #f9b65d35),
+    url("/art/hero-eclipse.webp");
+}
+
+@media (min-width: 43rem) {
+  .theme-book-cut__hero {
+    background-image: linear-gradient(105deg, #100a10f2 0%, #130b12dd 25%, #160d1691 41%, #2e101f35 57%, transparent 72%),
+      url("/art/hero-eclipse.webp");
+    background-position: center, 65% top;
+  }
+  .theme-book-cut__scene[data-palette="light"] .theme-book-cut__hero {
+    background-image: linear-gradient(105deg, #100a10ef 0%, #130b12d5 29%, #2e101f30 57%, #f9b65d35),
+      url("/art/hero-eclipse.webp");
+  }
+}
+
+.theme-book-cut__screen {
+  background: linear-gradient(15deg, #10090be6, transparent 82%),
+    #100d10 url("/art/warrior.webp") 65% center / cover no-repeat;
+}
+
+.theme-book-cut__parchment { max-width: none; }
+.theme-book-cut__ink { overflow-wrap: break-word; }
+.theme-book-cut__button { display: grid; place-items: center; }
+
+.theme-book-cut__leaf::after {
   position: absolute;
   inset: 0;
-  transform-origin: var(--book-cut-x) var(--book-cut-y);
-  animation: book-drift var(--book-motion);
-}
-
-.theme-book-cut__rim {
-  --rim-direction: -1;
-  --rim-first: var(--book-first-upper);
-  position: absolute;
-  inset: 0;
-  animation: book-rim var(--book-motion);
-}
-
-.theme-book-cut__rim[data-leaf="lower"] {
-  --rim-direction: 1;
-  --rim-first: var(--book-first-lower);
-}
-
-.theme-book-cut__rim::before {
-  position: absolute;
-  inset: var(--book-cut-y) auto auto var(--book-cut-x);
-  width: 150vmax;
-  height: .46rem;
-  transform: translate(-50%, -50%) rotate(var(--diagonal-angle));
-  background: linear-gradient(0deg, #2a140d 2%, var(--paper-shadow) 24%, var(--paper-edge) 64%, var(--blade-core) 82%, transparent);
-  clip-path: polygon(0 24%, 12% 37%, 25% 0, 36% 29%, 49% 12%, 61% 38%, 70% 8%, 84% 25%, 100% 0, 100% 100%, 0 100%);
-  animation: book-rim-burn var(--book-motion);
+  clip-path: var(--upper-fibers);
+  background: linear-gradient(100deg, var(--paper-shadow), var(--paper-edge) 34%, var(--blade-core) 62%, var(--paper-edge));
   content: "";
+}
+
+.theme-book-cut__leaf[data-leaf="lower"]::after {
+  clip-path: var(--lower-fibers);
+  background: linear-gradient(107deg, var(--paper-edge), #f7e1b4 43%, var(--paper-shadow) 67%, var(--paper-edge));
 }
 
 .theme-book-cut__strike {
@@ -129,7 +159,7 @@ html:not([data-sword-fallback]) .theme-book-cut { view-transition-name: book-bla
   position: absolute;
   inset: -2.5rem 0;
   background: radial-gradient(ellipse 48% 34% at 56% 50%, color-mix(in srgb, var(--blade-glow) 55%, transparent), transparent);
-  animation: book-blade var(--strike-tail) var(--strike-delay) cubic-bezier(.24,.62,.37,1) both var(--book-cut-state);
+  animation: book-blade var(--strike-tail) var(--strike-delay) cubic-bezier(.24,.62,.37,1) both;
 }
 
 .theme-book-cut__blade::before,
@@ -160,39 +190,31 @@ html:not([data-sword-fallback]) .theme-book-cut { view-transition-name: book-bla
   height: .45rem;
   background: linear-gradient(155deg, var(--blade-core), var(--paper-edge) 56%, var(--paper-shadow));
   clip-path: polygon(0 21%, 100% 0, 77% 66%, 22% 100%);
-  animation: book-scrap 620ms calc(var(--strike-delay) + 104ms) ease-out both var(--book-cut-state);
+  animation: book-scrap 620ms calc(var(--strike-delay) + 104ms) ease-out both;
 }
 
 .theme-book-cut__scrap:nth-of-type(1) { --scrap-offset: 42%; --scrap-x: -2.6rem; --scrap-y: 2.6rem; --scrap-spin: -95deg; }
 .theme-book-cut__scrap:nth-of-type(3) { --scrap-offset: 55%; --scrap-x: 1.4rem; --scrap-y: 4.1rem; --scrap-spin: 170deg; }
 .theme-book-cut__scrap:nth-of-type(4) { --scrap-offset: 62%; --scrap-x: 3.2rem; --scrap-y: -1.5rem; --scrap-spin: 110deg; }
 
-html[data-sword-fallback] .theme-book-cut__seam { display: none; }
+@keyframes book-impact { from, to { opacity: 1; } }
 
-@keyframes book-open {
-  0%, 8% { clip-path: var(--book-clip-closed); }
-  19% { clip-path: var(--book-clip-open); }
-  40% { clip-path: var(--book-clip-wide); opacity: 1; }
-  66%, 100% { clip-path: var(--book-clip-clear); opacity: 0; }
+@keyframes book-upper-tear {
+  0%, 7.9% { opacity: 0; transform: none; }
+  8% { opacity: 1; transform: none; }
+  20% { transform: translate3d(calc(-4.2vw * var(--cut-direction)), -8.2vh, 0) rotate(calc(-3.8deg * var(--cut-direction))); }
+  35% { transform: translate3d(calc(-6.5vw * var(--cut-direction)), -12vh, 0) rotate(calc(-5.2deg * var(--cut-direction))); }
+  48% { opacity: 1; transform: translate3d(calc(-9vw * var(--cut-direction)), -15vh, 0) rotate(calc(-7deg * var(--cut-direction))); }
+  73%, 100% { opacity: 0; transform: translate3d(calc(-35vw * var(--cut-direction)), -62vh, 0) rotate(calc(-18deg * var(--cut-direction))); }
 }
 
-@keyframes book-drift {
-  0%, 8% { transform: none; }
-  19% { transform: translate3d(calc(-2vw * var(--cut-direction)), -1vh, 0) rotate(calc(-1.1deg * var(--cut-direction))); }
-  40% { transform: translate3d(calc(-4vw * var(--cut-direction)), -2.5vh, 0) rotate(calc(-2.4deg * var(--cut-direction))); }
-  66%, 100% { transform: translate3d(calc(-10vw * var(--cut-direction)), -5vh, 0) rotate(calc(-5deg * var(--cut-direction))); }
-}
-
-@keyframes book-rim {
-  0%, 8% { transform: none; }
-  19% { transform: translateY(calc(var(--rim-first) * var(--rim-direction))); }
-  40% { transform: translateY(calc(var(--book-wide-gap) * var(--rim-direction))); }
-  66%, 100% { transform: translateY(calc(110vh * var(--rim-direction))); }
-}
-
-@keyframes book-rim-burn {
-  0%, 8%, 65%, 100% { opacity: 0; }
-  13%, 50% { opacity: 1; }
+@keyframes book-lower-tear {
+  0%, 7.9% { opacity: 0; transform: none; }
+  8% { opacity: 1; transform: none; }
+  20% { transform: translate3d(calc(4.8vw * var(--cut-direction)), 8.6vh, 0) rotate(calc(4.3deg * var(--cut-direction))); }
+  35% { transform: translate3d(calc(7.8vw * var(--cut-direction)), 12.6vh, 0) rotate(calc(6.5deg * var(--cut-direction))); }
+  48% { opacity: 1; transform: translate3d(calc(11vw * var(--cut-direction)), 15.6vh, 0) rotate(calc(8deg * var(--cut-direction))); }
+  73%, 100% { opacity: 0; transform: translate3d(calc(36vw * var(--cut-direction)), 63vh, 0) rotate(calc(17deg * var(--cut-direction))); }
 }
 
 @keyframes book-blade {
