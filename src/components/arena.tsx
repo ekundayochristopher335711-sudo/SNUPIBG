@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 
 import { ButtonLink } from "@/components/ui";
 import { games } from "@/content/gaming";
@@ -36,6 +36,25 @@ function selectGame(slug: GameSlug) {
 
 function ArenaScene({ game, active }: { game: Game; active: GameSlug | null }) {
   const [take, replay] = useState(0);
+  const field = useRef<HTMLDivElement>(null);
+  const lastPlay = useRef(-Infinity);
+  useEffect(() => {
+    const node = field.current;
+    if (!node || active !== game.slug) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    function play() {
+      if (motion.matches || performance.now() - lastPlay.current < 5200) return;
+      lastPlay.current = performance.now();
+      replay(n => n + 1);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) play();
+      else lastPlay.current = -Infinity;
+    }, {threshold: .25});
+    observer.observe(node);
+    node.addEventListener("pointerenter", play);
+    return () => { observer.disconnect(); node.removeEventListener("pointerenter", play); };
+  }, [active, game.slug]);
   const isRift = game.slug === "league-of-legends";
 
   return (
@@ -43,7 +62,7 @@ function ArenaScene({ game, active }: { game: Game; active: GameSlug | null }) {
       role={active ? "tabpanel" : undefined} aria-labelledby={active ? "pick-" + game.slug : "title-" + game.slug}
       hidden={active !== null && active !== game.slug}
       style={{ "--arena-art": `url("${game.image}")` } as CSSProperties}>
-      <div className="arena-scene__field">
+      <div ref={field} className="arena-scene__field">
         <div className="arena-scene__plane" aria-hidden="true">
           <div className="arena-scene__print" />
           <div className="arena-take" key={take} data-replay={take > 0 ? "" : undefined}>
@@ -62,11 +81,7 @@ function ArenaScene({ game, active }: { game: Game; active: GameSlug | null }) {
           </div>
         </div>
         <div className="arena-scene__gate" aria-hidden="true"><i /><i /></div>
-        {active !== null && (
-          <button type="button" className="arena-scene__motion" onClick={() => replay((n) => n + 1)}>
-            <span aria-hidden="true">↻</span> {isRift ? "Replay shadow swap" : "Replay hit pattern"}
-          </button>
-        )}
+
       </div>
       <div className="arena-scene__copy">
         <p className="arena-scene__focus">{game.focus}</p>

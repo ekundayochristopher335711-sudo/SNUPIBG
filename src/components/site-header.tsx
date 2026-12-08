@@ -66,7 +66,7 @@ export function SiteHeader() {
         <div className="nav-drawer__inner">
           <div className="nav-drawer__header">
             <span>Directory</span>
-            <button type="button" data-menu-close className="masthead__icon" aria-label="Close directory">×</button>
+            <button type="button" data-menu-close className="masthead__icon" aria-label="Close directory"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m5 5 14 14 M19 5 5 19" /></svg></button>
           </div>
           <nav aria-label="Main">
             <ul>

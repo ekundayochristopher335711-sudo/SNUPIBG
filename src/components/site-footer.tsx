@@ -5,7 +5,7 @@ import { channelDirectory, nav, site } from "@/content/site";
 import { SnupiLogo } from "./brand";
 import { LocalTime } from "./local-time";
 
-import InkRidges from "./ui/ink-ridges";
+import { Skyline } from "./skyline";
 import { ChannelMark } from "./channel-mark";
 
 function MinionPatrol() {
@@ -25,8 +25,6 @@ function MinionPatrol() {
 export function SiteFooter() {
   return (
     <footer className="site-end">
-      <InkRidges className="ridge-community footer-landscape" seed={18} horizon={.57} sunPosition={[.8,.76]} sunColor="#ae4635" drift={.012} paintIn={2800} birds={0} scrollDepth={0} dprCap={1.5}>
-      <MinionPatrol />
       <div className="shell site-end__inner">
         <div>
           <Link href="/" className="masthead__brand" aria-label="Snupi BG home"><SnupiLogo size={42} /> <span>{site.brand}</span></Link>
@@ -34,14 +32,14 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer"><h2 className="footer-label">Explore</h2>
           <ul>
-            {nav.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}
+            {[{href:"/",label:"Home"},...nav].map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}
           </ul>
         </nav>
         <div className="footer-channels"><h2 className="footer-label">Find Snupi</h2><ul aria-label="Channels">
-          {(Object.keys(channelDirectory) as (keyof typeof channelDirectory)[]).map((platform) => <li key={platform}><a href={channelDirectory[platform].href} target="_blank" rel="noreferrer"><ChannelMark platform={platform} />{channelDirectory[platform].name} <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a></li>)}
+          {(Object.keys(channelDirectory) as (keyof typeof channelDirectory)[]).map((platform) => <li key={platform}><a aria-label={channelDirectory[platform].name + " (opens in a new tab)"} title={channelDirectory[platform].name} href={channelDirectory[platform].href} target="_blank" rel="noreferrer"><ChannelMark platform={platform} /></a></li>)}
         </ul></div>
       </div>
-      </InkRidges>
+      <div className="footer-city"><Skyline seed={27} className="footer-city__art" /><MinionPatrol /></div>
     </footer>
   );
 }

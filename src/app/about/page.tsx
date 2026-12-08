@@ -36,7 +36,7 @@ export default function AboutPage() {
 
       <section aria-labelledby="off-stream-heading" className="stream-section">
         <h2 id="off-stream-heading" className="section-title mb-6">Off-stream</h2>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="offstream-pair grid gap-5 md:grid-cols-2">
           <article className="feature-surface overflow-hidden">
             <div className="book-cover-stage">
               <BookCover />
@@ -46,18 +46,18 @@ export default function AboutPage() {
               <p className="mt-3 text-fg-muted">{valleyBook.description}</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <ButtonLink href="/book">About the book</ButtonLink>
-                <ButtonLink href={offStream.shop} external variant="outline">Bookshop</ButtonLink>
+                <ButtonLink href={offStream.book} external variant="outline">Official book website</ButtonLink>
               </div>
             </div>
           </article>
-          <article id="relativity" className="feature-surface p-6">
-            <Image src="/art/rose.webp" alt="Gold orbital lines surrounding a crimson astronomical rose" width={1254} height={627} className="research-print" />
-            <h3 className="text-2xl font-semibold tracking-tight">Pascal’s Relativity</h3>
+          <article id="relativity" className="feature-surface overflow-hidden">
+            <Image src="/art/armillary.webp" alt="Antique brass armillary sphere with intersecting orbital rings" width={1200} height={800} className="research-print" />
+            <div className="p-6"><h3 className="text-2xl font-semibold tracking-tight">Pascal’s Relativity</h3>
             <p className="mt-3 text-fg-muted">Explore Pascal’s independent research and the companion simulation.</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <ButtonLink href={offStream.study} external>Read the study</ButtonLink>
               <ButtonLink href={offStream.simulation} external variant="outline">Open simulation</ButtonLink>
-            </div>
+            </div></div>
           </article>
         </div>
       </section>

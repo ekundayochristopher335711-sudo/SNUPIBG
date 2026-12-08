@@ -34,46 +34,22 @@ html[data-sword-transition="dark"] .theme-book-cut {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  animation: book-impact 1ms 130ms both;
+  animation: book-impact 1ms 1475ms both;
 }
 
 .theme-book-cut__leaf {
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--paper-upper-height);
-  transform-origin: var(--book-cut-x) var(--paper-upper-pivot);
-  will-change: transform, opacity;
-  animation: book-upper-tear var(--book-cut-duration) cubic-bezier(.24,.71,.34,1) both;
+  position:absolute; inset:0; --sign:-1; will-change:transform,opacity;
+  animation: final-separation 745ms 1475ms cubic-bezier(.24,.68,.32,1) both;
 }
-
-.theme-book-cut__leaf[data-leaf="lower"] {
-  inset: var(--paper-lower-start) 0 0;
-  height: auto;
-  transform-origin: var(--book-cut-x) var(--paper-lower-pivot);
-  animation-name: book-lower-tear;
-}
-
-/* Clip the artwork once inside the independently moving layers. */
-.theme-book-cut__paper {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  contain: layout paint;
-  clip-path: var(--upper-paper);
-}
-
-.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__paper { clip-path: var(--lower-paper); }
-
+.theme-book-cut__leaf[data-leaf="lower"] { --sign:1; }
+.theme-book-cut__paper { position:absolute; inset:0; overflow:hidden; contain:layout paint; clip-path:var(--spine-left); }
+.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__paper { clip-path:var(--spine-right); }
 .theme-book-cut__scene {
   position: absolute;
   inset: 0 0 auto;
   height: var(--book-cut-height);
   background: linear-gradient(115deg, #ece0c847, #f7eed8b8 58%, #dfc6a459),
     #eee2cc url("/art/inkwood-background.webp") center / cover no-repeat;
-}
-
-.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__scene {
-  top: calc(-1 * var(--paper-lower-start));
 }
 
 .theme-book-cut__scene[data-palette="dark"] {
@@ -118,19 +94,6 @@ html[data-sword-transition="dark"] .theme-book-cut {
 .theme-book-cut__parchment { max-width: none; }
 .theme-book-cut__ink { overflow-wrap: break-word; }
 .theme-book-cut__button { display: grid; place-items: center; }
-
-.theme-book-cut__paper::after {
-  position: absolute;
-  inset: 0;
-  clip-path: var(--upper-fibers);
-  background: linear-gradient(100deg, var(--paper-shadow), var(--paper-edge) 34%, var(--blade-core) 62%, var(--paper-edge));
-  content: "";
-}
-
-.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__paper::after {
-  clip-path: var(--lower-fibers);
-  background: linear-gradient(107deg, var(--paper-edge), #f7e1b4 43%, var(--paper-shadow) 67%, var(--paper-edge));
-}
 
 .theme-book-cut__strike {
   --strike-angle: var(--diagonal-angle);
@@ -207,24 +170,6 @@ html[data-sword-transition="dark"] .theme-book-cut {
 
 @keyframes book-impact { from, to { opacity: 1; } }
 
-@keyframes book-upper-tear {
-  0%, 7.9% { opacity: 0; transform: none; }
-  8% { opacity: 1; transform: none; }
-  20% { transform: translate3d(calc(-4.2vw * var(--cut-direction)), -8.2vh, 0) rotate(calc(-3.8deg * var(--cut-direction))); }
-  35% { transform: translate3d(calc(-6.5vw * var(--cut-direction)), -12vh, 0) rotate(calc(-5.2deg * var(--cut-direction))); }
-  48% { opacity: 1; transform: translate3d(calc(-9vw * var(--cut-direction)), -15vh, 0) rotate(calc(-7deg * var(--cut-direction))); }
-  73%, 100% { opacity: 0; transform: translate3d(calc(-35vw * var(--cut-direction)), -62vh, 0) rotate(calc(-18deg * var(--cut-direction))); }
-}
-
-@keyframes book-lower-tear {
-  0%, 7.9% { opacity: 0; transform: none; }
-  8% { opacity: 1; transform: none; }
-  20% { transform: translate3d(calc(4.8vw * var(--cut-direction)), 8.6vh, 0) rotate(calc(4.3deg * var(--cut-direction))); }
-  35% { transform: translate3d(calc(7.8vw * var(--cut-direction)), 12.6vh, 0) rotate(calc(6.5deg * var(--cut-direction))); }
-  48% { opacity: 1; transform: translate3d(calc(11vw * var(--cut-direction)), 15.6vh, 0) rotate(calc(8deg * var(--cut-direction))); }
-  73%, 100% { opacity: 0; transform: translate3d(calc(36vw * var(--cut-direction)), 63vh, 0) rotate(calc(17deg * var(--cut-direction))); }
-}
-
 @keyframes book-blade {
   0% { opacity: 0; clip-path: inset(-2.6rem 100% -2.6rem 0); }
   15% { opacity: .94; clip-path: inset(-2.6rem 55% -2.6rem 0); }
@@ -239,32 +184,16 @@ html[data-sword-transition="dark"] .theme-book-cut {
   100% { opacity: 0; transform: translate(var(--scrap-x), var(--scrap-y)) rotate(var(--scrap-spin)) scale(.8); }
 }
 
-/* Reuse the same two sheets of ink, cutting them along a new axis at each impact. */
-.theme-book-cut { animation-delay: 130ms; }
-.theme-book-cut__leaf, .theme-book-cut__leaf[data-leaf="lower"] {
-  inset: 0; height: 100%; transform-origin: center; --sign: -1;
-  animation: three-cuts var(--book-cut-duration) linear both;
+.theme-book-cut__strike[data-strike="return"] { --strike-delay:710ms; }
+.theme-book-cut__strike[data-strike="spine"] { --strike-delay:1375ms; }
+.theme-book-cut__strike:not([data-strike="spine"])::after {
+  content:""; position:absolute; inset:-1px 12% auto; height:2px;
+  background:linear-gradient(90deg,transparent,#c89865 20%,#fae0b6 54%,#a07c57 85%,transparent);
+  animation:score-paper 570ms calc(var(--strike-delay) + 95ms) both;
 }
-.theme-book-cut__leaf[data-leaf="lower"] { --sign: 1; }
-.theme-book-cut__leaf .theme-book-cut__scene { top: 0; }
-.theme-book-cut__paper { --a: var(--first-top); --b: var(--return-top); --c: var(--spine-left);
-  animation: cut-axis var(--book-cut-duration) steps(1,end) both; }
-.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__paper { --a: var(--first-bottom); --b: var(--return-bottom); --c: var(--spine-right); }
-.theme-book-cut__paper::after { display: none; }
-.theme-book-cut__strike[data-strike="return"] { --strike-delay: 710ms; }
-.theme-book-cut__strike[data-strike="spine"] { --strike-delay: 1375ms; }
-@keyframes cut-axis { 0% { clip-path: var(--a); } 32% { clip-path: var(--b); } 62% ,100% { clip-path: var(--c); } }
-@keyframes three-cuts {
-  0%,5.8% { opacity: 0; transform: none; }
-  6% { opacity: 1; transform: none; }
-  16% { opacity: 1; transform: translate(0,calc(var(--sign)*9vh)) rotate(calc(var(--sign)*4deg)); }
-  31% { opacity: 0; transform: translate(0,calc(var(--sign)*27vh)) rotate(calc(var(--sign)*9deg)); }
-  32%,34% { opacity: 0; transform: none; }
-  35% { opacity: 1; transform: none; }
-  46% { opacity: 1; transform: translate(calc(-6vw*var(--sign)*var(--cut-direction)),calc(8vh*var(--sign))) rotate(calc(-3deg*var(--sign))); }
-  61% { opacity: 0; transform: translate(calc(-16vw*var(--sign)*var(--cut-direction)),calc(20vh*var(--sign))); }
-  62%,64% { opacity: 0; transform: none; }
-  65% { opacity: 1; transform: none; }
-  78% { opacity: 1; transform: translate(calc(var(--sign)*11vw),0) rotate(calc(var(--sign)*-4deg)); }
-  100% { opacity: 0; transform: translate(calc(var(--sign)*55vw),calc(var(--sign)*7vh)) rotate(calc(var(--sign)*-11deg)); }
+@keyframes score-paper { from {opacity:0; transform:scaleX(.05)} 28% {opacity:.92} to {opacity:.38; transform:scaleX(1)} }
+@keyframes final-separation {
+  0% {opacity:0; transform:none} 1% {opacity:1; transform:none}
+  42% {opacity:1; transform:translate(calc(var(--sign)*10vw),calc(var(--sign)*-2vh*var(--cut-direction))) rotate(calc(var(--sign)*2deg))}
+  100% {opacity:0; transform:translate(calc(var(--sign)*44vw),calc(16vh - var(--sign)*8vh*var(--cut-direction))) rotate(calc(var(--sign)*12deg))}
 }

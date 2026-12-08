@@ -7,7 +7,6 @@ import { HeroMotion } from "@/components/hero-motion";
 import { HeroSigil } from "@/components/hero-sigil";
 import { ReplayLibrary } from "@/components/replay-video";
 import { ButtonLink, JsonLd } from "@/components/ui";
-import InkRidges from "@/components/ui/ink-ridges";
 import { WatchScreen } from "@/components/watch-screen";
 import { offStream, replays, valleyBook } from "@/content/gaming";
 import { channels, site } from "@/content/site";
@@ -69,32 +68,20 @@ export default function HomePage() {
             <p className="label">By {site.name} · {valleyBook.format}</p>
             <h2 id="home-book-title">{valleyBook.title}</h2>
             <p>{valleyBook.description}</p>
-            <ButtonLink href="/book">Explore the book</ButtonLink>
+            <div className="book-hero__actions"><ButtonLink href="/book">Explore the book</ButtonLink><ButtonLink href={offStream.book} external variant="outline">Official book website</ButtonLink></div>
           </div>
         </div>
       </section>
 
       <div className="shell home-section">
         <section id="between-streams" aria-labelledby="home-community-title">
-          <InkRidges
-            className="ridge-community"
-            seed={18}
-            horizon={0.57}
-            sunPosition={[0.8, 0.76]}
-            sunSize={0.12}
-            sunColor="#ae4635"
-            drift={0.012} paintIn={2700}
-            birds={0}
-            scrollDepth={0}
-            dprCap={1.5}
-          >
-            <div className="ridge-community__content">
+          <div className="between-copy">
               <h2 id="home-community-title" className="section-title">Between streams</h2>
               <p>Talk Zed, share beatmaps, or hang out with other viewers on Discord.</p>
               <ButtonLink href={channels.discord} external>Join Discord</ButtonLink>
               <Link className="community-all" href="/community">All channels <span aria-hidden="true">→</span></Link>
             </div>
-          </InkRidges>
+
         </section>
       </div>
 

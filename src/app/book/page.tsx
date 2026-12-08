@@ -22,7 +22,7 @@ export default function BookPage() {
           <p className="book-hero__format">{valleyBook.format} <span aria-hidden="true">·</span> {valleyBook.languages}</p>
           <div className="book-hero__actions">
             <ButtonLink href={offStream.shop} external>Visit the bookshop</ButtonLink>
-            <ButtonLink href={offStream.book} external variant="outline">Author’s book page</ButtonLink>
+            <ButtonLink href={offStream.book} external variant="outline">Official book website</ButtonLink>
           </div>
         </div>
         <div className="book-hero__art book-cover-stage">

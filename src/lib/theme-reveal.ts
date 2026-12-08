@@ -26,37 +26,18 @@ function cutGeometry(width: number, height: number, theme: Theme) {
   const slope = Math.min(width < height ? .42 : .25, height * .34 / width) * direction;
   const nicks = [[0, 0], [.11, .48], [.19, -.45], [.28, 1.12], [.37, -.94], [.45, .65],
     [.54, -1.42], [.62, .88], [.69, -.56], [.78, .7], [.88, -.35], [1, 0]];
-  const edge = nicks.map(([ratio, nick]) => [ratio * 100, y + (width * ratio - x) * slope + nick * height / 100]);
-  const upperHeight = Math.min(height, Math.ceil(Math.max(...edge.map(([, vertical]) => vertical))));
-  const lowerStart = Math.max(0, Math.floor(Math.min(...edge.map(([, vertical]) => vertical))));
-  const points = (offset: number, reversed = false) => {
-    const ordered = reversed ? edge.slice().reverse() : edge;
-    return ordered.map(([horizontal, vertical]) => `${horizontal.toFixed(2)}% ${(vertical + offset).toFixed(2)}px`).join(", ");
-  };
-
-  const returnSlope = Math.tan(34 * Math.PI / 180) * direction;
-  const spineSlope = Math.tan(77 * Math.PI / 180) * direction;
-  const across = nicks.map(([ratio, nick]) => `${ratio * 100}% ${height / 2 + (ratio - .5) * width * returnSlope + nick * 4}px`);
+  // The final blade and the torn edge share an angle in both orientations.
+  const angle = (height >= width ? 80 : 77) * -direction;
+  const spineSlope = Math.tan(angle * Math.PI / 180);
   const down = nicks.map(([ratio, nick]) => `${width / 2 + (ratio - .5) * height / spineSlope + nick * 4}px ${ratio * 100}%`);
   return {
-    "--first-top": `polygon(0 0,100% 0,${points(0,true)})`,
-    "--first-bottom": `polygon(${points(0)},100% 100%,0 100%)`,
-    "--return-top": `polygon(0 0,100% 0,${across.slice().reverse().join(",")})`,
-    "--return-bottom": `polygon(${across.join(",")},100% 100%,0 100%)`,
     "--spine-left": `polygon(0 0,${down.join(",")},0 100%)`,
     "--spine-right": `polygon(100% 0,100% 100%,${down.slice().reverse().join(",")})`,
     "--book-cut-x": `${x * 100 / width}%`,
     "--book-cut-y": `${y * 100 / height}%`,
     "--book-cut-height": `${height}px`,
-    "--paper-upper-height": `${upperHeight}px`,
-    "--paper-lower-start": `${lowerStart}px`,
-    "--paper-upper-pivot": `${y}px`,
-    "--paper-lower-pivot": `${y - lowerStart}px`,
     "--diagonal-angle": `${Math.atan(slope) * 180 / Math.PI}deg`,
-    "--upper-paper": `polygon(0 0, 100% 0, ${points(0, true)})`,
-    "--lower-paper": `polygon(${points(-lowerStart)}, 100% 100%, 0 100%)`,
-    "--upper-fibers": `polygon(${points(-7)}, ${points(0, true)})`,
-    "--lower-fibers": `polygon(${points(-lowerStart)}, ${points(8 - lowerStart, true)})`,
+    "--spine-angle": `${angle}deg`,
   };
 }
 
@@ -109,18 +90,33 @@ function fragmentScene(width: number, height: number, palette: Theme) {
     position(layer, bounds);
   }
 
+  // Use the browser's already-loaded picture for each visible book or research
+  // plate. Only the final cut moves these static layers.
+  for (const source of document.querySelectorAll<HTMLImageElement>(
+    ".archive-volume:not([open]) summary img, .archive-volume[open] .archive-volume__original img, .research-print",
+  )) {
+    const bounds = source.getBoundingClientRect();
+    if (!visible(bounds) || !source.currentSrc) continue;
+    const image = document.createElement("img");
+    image.alt = "";
+    image.src = source.currentSrc;
+    image.style.objectFit = getComputedStyle(source).objectFit;
+    position(image, bounds);
+  }
+
   const scroll = document.querySelector<HTMLElement>(".bio-scroll");
   const scrollBounds = scroll?.getBoundingClientRect();
   if (scroll && scrollBounds && visible(scrollBounds)) {
     const paper = scroll.cloneNode(true) as HTMLElement;
     paper.classList.add("theme-book-cut__parchment");
     paper.style.setProperty("--scroll-art", getComputedStyle(scroll).getPropertyValue("--scroll-art"));
+    paper.style.setProperty("--unrolled", getComputedStyle(scroll).getPropertyValue("--unrolled"));
     position(paper, scrollBounds);
   }
 
   const heroName = document.querySelector<HTMLElement>(".sigil__stage");
   const text = document.querySelectorAll<HTMLElement>(
-    "main h1, main h2, .stream-hero__games, .stream-hero__lede, .stream-hero__actions .site-button, .watch-screen__panel p, .arena-scene h3, .arena-scene__focus, .arena-scene__description, .arena-scene__actions .site-button",
+    "main h1, main h2, .stream-hero__games, .stream-hero__lede, .stream-hero__actions .site-button, .watch-screen__panel p, .arena-scene h3, .arena-scene__focus, .arena-scene__description, .arena-scene__actions .site-button, .book-hero__copy p, .book-preview__copy p, .book-hero__actions .site-button, .between-copy p, .offstream-pair h3",
   );
   for (const source of [heroName, ...text]) {
     if (!source) continue;
