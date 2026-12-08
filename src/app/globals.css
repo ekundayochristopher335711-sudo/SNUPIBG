@@ -419,6 +419,32 @@ html:not(.js) .js-only {
   }
 }
 
+
+@media (prefers-reduced-motion: no-preference) {
+  #main [data-scroll-reveal="waiting"] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(2px);
+  }
+
+  #main [data-scroll-reveal="entered"] {
+    animation: section-arrive 680ms var(--ease-out-expo) both;
+  }
+}
+
+@keyframes section-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
 @keyframes page-enter {
   from {
     opacity: 0.01;

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { SnupiLogo } from "./brand";
 
 const passages = [
+  [".sigil", "Slash through the SNUPI_BG name to uncover the channel seals."],
   [".stream-hero", "The screening room is just down the path. You can watch Pascal play right here."],
   ["#story", "Take your time with this scroll. It tells the story of the player behind the mask."],
   ["#watch", "Pull up a seat. If the stream is quiet, there’s a saved run waiting beside the screen."],
