@@ -2,9 +2,11 @@ import { sfx } from "./sound";
 
 export type Theme = "light" | "dark";
 
-const CUT_SEQUENCE_MS = 1460;
+const CUT_SEQUENCE_MS = 1620;
+const CAPTURE_PIXEL_LIMIT = 2_500_000;
 const strikes = ["diagonal", "return", "spine"] as const;
 let cutting = false;
+let useLightweightCut = false;
 
 function pageCutGeometry(root: HTMLElement, theme: Theme) {
   const width = root.clientWidth;
@@ -26,61 +28,27 @@ function pageCutGeometry(root: HTMLElement, theme: Theme) {
   }
 
   const slope = Math.min(width < height ? .37 : .22, height * .29 / width) * (theme === "light" ? -1 : 1);
-  const yAt = (ratio: number) => (y + (width * ratio - x) * slope) * 100 / height;
-  // Both clips share this edge, down to the small nicks in the paper.
   const edge = [[0, 0], [.22, 0], [.35, .38], [.47, -.24], [.63, .34], [.78, 0], [1, 0]];
-  const seam = edge.map(([ratio, nick]) => `${ratio * 100}% ${yAt(ratio) + nick}%`);
+  const seam = edge.map(([ratio, nick]) => [ratio * 100, (y + (width * ratio - x) * slope) * 100 / height + nick]);
+
+  // Trace two shapes joined along the viewport edge. The opening between them
+  // reveals the new page while the old pixels come from just one capture.
+  function split(upperGap: string, lowerGap: string) {
+    const upper = seam.map(([px, py]) => `${px}% calc(${py}% - ${upperGap})`).reverse().join(", ");
+    const lower = seam.map(([px, py]) => `${px}% calc(${py}% + ${lowerGap})`).join(", ");
+    return `polygon(evenodd, 0 0, 100% 0, ${upper}, 0 0, 0 100%, ${lower}, 100% 100%, 0 100%, 0 0)`;
+  }
 
   return {
     "--book-cut-x": `${x * 100 / width}%`,
     "--book-cut-y": `${y * 100 / height}%`,
     "--diagonal-angle": `${Math.atan(slope) * 180 / Math.PI}deg`,
-    "--upper-leaf-clip": `polygon(0 0, 100% 0, ${seam.slice().reverse().join(", ")})`,
-    "--lower-leaf-clip": `polygon(${seam.join(", ")}, 100% 100%, 0 100%)`,
+    "--book-clip-closed": split("0px", "0px"),
+    "--book-clip-open": split("var(--book-first-upper)", "var(--book-first-lower)"),
+    "--book-clip-wide": split("var(--book-wide-gap)", "var(--book-wide-gap)"),
+    "--book-clip-clear": split("110vh", "110vh"),
     "--book-cut-duration": `${CUT_SEQUENCE_MS}ms`,
   };
-}
-
-function captureSecondLeaf() {
-  // A named capture gives the second outgoing leaf its own animation. Keep the
-  // inert copy only until the browser has captured the old viewport.
-  const leaf = document.createElement("div");
-  leaf.className = "theme-book-leaf";
-  leaf.inert = true;
-  leaf.setAttribute("aria-hidden", "true");
-
-  const sections = document.querySelectorAll<HTMLElement>(
-    "body > .site-atmosphere, body > header, body > main, body > footer",
-  );
-  for (const section of sections) {
-    const copy = section.cloneNode(true) as HTMLElement;
-    copy.removeAttribute("id");
-    for (const element of copy.querySelectorAll("[id]")) element.removeAttribute("id");
-    for (const embedded of copy.querySelectorAll("script, iframe, video, audio, object, embed")) {
-      embedded.remove();
-    }
-    const canvases = copy.querySelectorAll("canvas");
-    section.querySelectorAll("canvas").forEach((canvas, index) => {
-      if (canvas.width && canvas.height) canvases[index]?.getContext("2d")?.drawImage(canvas, 0, 0);
-    });
-    leaf.append(copy);
-  }
-
-  // Match the site's moving artwork at capture time so the two leaves align.
-  const animations = new Map<string, CSSAnimation>();
-  for (const animation of document.getAnimations()) {
-    if (animation instanceof CSSAnimation) animations.set(animation.animationName, animation);
-  }
-
-  document.body.append(leaf);
-  leaf.scrollTo(window.scrollX, window.scrollY);
-  for (const animation of leaf.getAnimations({ subtree: true })) {
-    if (!(animation instanceof CSSAnimation)) continue;
-    const original = animations.get(animation.animationName);
-    if (original?.currentTime != null) animation.currentTime = original.currentTime;
-  }
-
-  return leaf;
 }
 
 function makeBookCuts(theme: Theme) {
@@ -88,11 +56,15 @@ function makeBookCuts(theme: Theme) {
   overlay.className = "theme-book-cut";
   overlay.setAttribute("aria-hidden", "true");
 
+  const seam = document.createElement("span");
+  seam.className = "theme-book-cut__seam";
+  overlay.append(seam);
+
   for (const leaf of ["upper", "lower"]) {
     const rim = document.createElement("span");
     rim.className = "theme-book-cut__rim";
     rim.dataset.leaf = leaf;
-    overlay.append(rim);
+    seam.append(rim);
   }
 
   const sounds = theme === "light"
@@ -111,7 +83,7 @@ function makeBookCuts(theme: Theme) {
     });
     strike.append(blade);
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 4; i++) {
       const scrap = document.createElement("i");
       scrap.className = "theme-book-cut__scrap";
       strike.append(scrap);
@@ -135,6 +107,8 @@ export function revealTheme(theme: Theme, update: () => void) {
   }
 
   const root = document.documentElement;
+  const started = performance.now();
+  const pixels = root.clientWidth * root.clientHeight * window.devicePixelRatio ** 2;
   const geometry = Object.entries(pageCutGeometry(root, theme));
   const overlay = makeBookCuts(theme);
   cutting = true;
@@ -142,7 +116,10 @@ export function revealTheme(theme: Theme, update: () => void) {
   for (const [property, value] of geometry) root.style.setProperty(property, value);
 
   let transition: ViewTransition | undefined;
-  let secondLeaf: HTMLElement | undefined;
+  let watchdog = 0;
+  let frame = 0;
+  let previousFrame = 0;
+  let slowFrames = 0;
   let applied = false;
   let finished = false;
 
@@ -155,10 +132,11 @@ export function revealTheme(theme: Theme, update: () => void) {
   function finish() {
     if (finished) return;
     finished = true;
+    window.clearTimeout(watchdog);
+    cancelAnimationFrame(frame);
     document.removeEventListener("visibilitychange", respectMotion);
     motion.removeEventListener("change", respectMotion);
     apply();
-    secondLeaf?.remove();
     overlay.remove();
     for (const [property] of geometry) root.style.removeProperty(property);
     delete root.dataset.swordPlaying;
@@ -173,9 +151,25 @@ export function revealTheme(theme: Theme, update: () => void) {
     finish();
   }
 
+  function finishAfterEvents() {
+    // Animation promises can settle before the browser dispatches strike events.
+    requestAnimationFrame(finish);
+  }
+
   function play() {
     if (finished) return;
     root.dataset.swordPlaying = "";
+  }
+
+  function watchFrames(now: number) {
+    const gap = previousFrame ? now - previousFrame : 0;
+    if (gap > 75) slowFrames++;
+    if (gap > 200 || slowFrames >= 2) {
+      useLightweightCut = true;
+      return;
+    }
+    previousFrame = now;
+    frame = requestAnimationFrame(watchFrames);
   }
 
   function playWithoutSnapshots() {
@@ -184,26 +178,36 @@ export function revealTheme(theme: Theme, update: () => void) {
     document.body.append(overlay);
     play();
     const effects = overlay.getAnimations({ subtree: true });
-    // The browser delivers animation events after resolving finished promises.
-    void Promise.allSettled(effects.map((effect) => effect.finished)).then(() => requestAnimationFrame(finish));
+    void Promise.allSettled(effects.map((effect) => effect.finished)).then(finishAfterEvents);
   }
 
   document.addEventListener("visibilitychange", respectMotion);
   motion.addEventListener("change", respectMotion);
+  watchdog = window.setTimeout(() => {
+    if (transition) useLightweightCut = true;
+    transition?.skipTransition();
+    finish();
+  }, CUT_SEQUENCE_MS + 650);
 
-  if (typeof document.startViewTransition === "function" && CSS.supports("mask-composite", "intersect")) {
+  if (!useLightweightCut && pixels <= CAPTURE_PIXEL_LIMIT && typeof document.startViewTransition === "function") {
     try {
-      secondLeaf = captureSecondLeaf();
       transition = document.startViewTransition(() => {
-        secondLeaf?.remove();
         if (finished) return;
         apply();
         document.body.append(overlay);
       });
-      void transition.ready.then(play, finish);
-      void transition.finished.then(finish, finish);
+      void transition.ready.then(() => {
+        if (finished) return;
+        if (performance.now() - started > 175) useLightweightCut = true;
+        if (!useLightweightCut) frame = requestAnimationFrame(watchFrames);
+        play();
+      }, () => {
+        useLightweightCut = true;
+        finish();
+      });
+      void transition.finished.then(finishAfterEvents, finish);
     } catch {
-      secondLeaf?.remove();
+        useLightweightCut = true;
       playWithoutSnapshots();
     }
   } else {
