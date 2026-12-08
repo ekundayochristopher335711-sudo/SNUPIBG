@@ -25,6 +25,7 @@ export function CitadelEntrance() {
     const gate = dialog.current;
     if (!gate) return;
     try { if (location.hash || enteredThisTab || sessionStorage.getItem("snupi-entered")) { gate.close(); return; } } catch { if (location.hash || enteredThisTab) { gate.close(); return; } }
+    gate.close();
     gate.showModal();
     return () => {
       gate.close();
