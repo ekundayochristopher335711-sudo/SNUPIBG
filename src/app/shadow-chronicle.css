@@ -203,7 +203,7 @@ html { scroll-padding-block: 1rem 6rem; }
   padding-block: clamp(2.8rem, 7vw, 6.5rem) clamp(2.4rem, 5vw, 4.5rem);
   padding-inline: clamp(.625rem, 2.6vw, 1.75rem);
 }
-.scroll-chapter h2, .watch-screen h2, .arena-gate h2 {
+.scroll-chapter h2, .watch-screen h2 {
   font: 700 clamp(2.6rem, 5.4vw, 5.2rem)/0.98 var(--chapter-face);
   letter-spacing: -0.052em;
   text-wrap: balance;
@@ -527,38 +527,6 @@ html { scroll-padding-block: 1rem 6rem; }
 @media (min-width: 58rem) {
   .watch-screen__stage { grid-template-columns: minmax(0, 1fr) minmax(13rem, .32fr); }
   .watch-screen__sources { padding-top: .3rem; }
-}
-
-.arena-gate {
-  position: relative; display: grid; justify-items: center; align-items: end;
-  width: 100%; min-height: 14.5rem; aspect-ratio: 3; padding: 0 0 clamp(0.8rem, 2.5vw, 2.25rem);
-  background: #e9d4ab url("/art/arena-gate.webp") center / cover no-repeat;
-  border: 1px solid var(--engraving);
-}
-.arena-gate__sign {
-  position: relative; min-width: min(17rem, 82%); max-width: 92%;
-  padding: 0.62rem clamp(1rem, 2.8vw, 2.6rem) 0.2rem; text-align: center;
-  color: #37251b; border: 4px double #9e7956;
-  background: linear-gradient(130deg, #f6edd5f5, #ead6b4f5);
-  box-shadow: 0 4px 12px #3723164d;
-}
-.arena-gate__sun { display: block; width: 1.15rem; height: 1.15rem; margin: 0 auto 0.3rem; border: 2px solid #87392a; border-radius: 50%; box-shadow: inset 3px -2px #87392a; }
-.arena-gate h2 { font-size: clamp(2.35rem, 4.25vw, 4.3rem); }
-.arena-gate nav { display: flex; justify-content: center; align-items: center; margin-top: 0.18rem; }
-.arena-gate nav a { display: inline-grid; align-items: center; min-height: 2.5rem; padding-inline: 0.65rem; font-size: 0.78rem; font-weight: 650; color: #713c29; text-decoration: underline; text-underline-offset: 0.25em; }
-.arena-gate nav a + a { position: relative; }
-.arena-gate nav a + a::before { position: absolute; left: -1px; top: 34%; height: 32%; width: 1px; content: ""; background: #9766378a; }
-.gate-arena .arena-grid { display: grid; gap: 0.7rem; margin-top: 0.7rem; }
-.gate-arena .arena-tile { min-height: clamp(17rem, 27vw, 25rem); }
-@media (max-width: 37.5rem) {
-  .arena-gate {
-    aspect-ratio: auto; min-height: 0;
-    padding-block: clamp(4.5rem, 18vw, 6.8rem) 0.8rem;
-    background-size: 100% auto; background-position: center top;
-  }
-}
-@media (min-width: 48rem) {
-  .gate-arena .arena-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .site-end { padding-bottom: max(4.75rem, calc(4.2rem + env(safe-area-inset-bottom))); }

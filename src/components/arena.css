@@ -1,0 +1,315 @@
+.game-arena {
+  padding-block: clamp(.75rem, 2.6vw, 2.5rem) .5rem;
+}
+
+.game-arena__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem clamp(.85rem, 2.8vw, 2.6rem);
+  margin-bottom: clamp(.8rem, 1.7vw, 1.35rem);
+}
+
+.game-arena__header h2 {
+  font: 700 clamp(2.8rem, 5.2vw, 4.8rem)/.95 var(--chapter-face);
+  letter-spacing: -.055em;
+}
+
+.game-arena__rule {
+  flex: 1;
+  position: relative;
+  height: 1px;
+  background: var(--engraving);
+}
+
+.game-arena__rule::after {
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  background: var(--gilt);
+  transform: rotate(45deg);
+  content: "";
+}
+
+.arena-picks {
+  display: flex;
+  gap: .2rem;
+  padding: .2rem;
+  background: var(--ink-raised);
+  border: 1px solid var(--engraving);
+}
+
+.arena-picks a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: .45rem clamp(.72rem, 1.65vw, 1.4rem);
+  color: var(--fg-muted);
+  font: 650 .85rem/1.1 var(--font-sans);
+}
+
+.arena-picks a[aria-selected="true"],
+.game-arena[data-pending]:not(:has(#osu:target)) a[href="#league-of-legends"],
+.game-arena[data-pending]:has(#osu:target) a[href="#osu"] {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+.arena-picks a:hover { text-decoration: underline; text-underline-offset: .24em; }
+.arena-picks a:focus-visible { outline-offset: 1px; }
+.arena-picks__mark { position: relative; width: 1rem; height: 1rem; flex: none; }
+.arena-picks a:first-child i {
+  background: currentColor;
+  clip-path: polygon(0 92%, 84% 0, 42% 70%, 100% 20%, 52% 94%, 59% 64%);
+}
+.arena-picks a:last-child i { border: 1px solid; border-radius: 50%; }
+.arena-picks a:last-child i::after {
+  position: absolute; inset: 24%; border: 1px solid; border-radius: 50%; content: "";
+}
+
+.arena-scene {
+  scroll-margin-top: 6rem;
+  --arena-edge: color-mix(in srgb, var(--gilt) 48%, var(--ink));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(18rem, 1fr);
+  min-height: clamp(20rem, 29vw, 25.5rem);
+  border: 1px solid var(--arena-edge);
+  background: var(--ink-raised);
+  box-shadow: 0 .9rem 2.2rem #12090726;
+}
+
+.arena-scene[hidden],
+.game-arena[data-pending]:has(#osu:target) [data-game="league-of-legends"],
+.game-arena[data-pending]:not(:has(#osu:target)) [data-game="osu"] { display: none; }
+
+/* A framed 2:1 printing plate keeps the moving silhouettes registered to the
+   underlying illustration, even where the outside edges are cropped on a phone. */
+.arena-scene__field {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: #211a17;
+}
+.arena-scene__plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 200cqh);
+  aspect-ratio: 2;
+  transform: translate(-50%, -50%);
+}
+.arena-scene__print, .arena-take, .arena-echo, .arena-notes { position: absolute; inset: 0; }
+.arena-scene__print, .arena-echo { background: var(--arena-art) center / cover no-repeat; }
+.arena-scene__field::after {
+  position: absolute;
+  inset: .45rem;
+  border: 1px solid #efc07855;
+  box-shadow: 0 0 0 .45rem #110c0b20;
+  pointer-events: none;
+  content: "";
+}
+
+.arena-scene__copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  padding: clamp(1.4rem, 3.6vw, 3.55rem);
+  border-left: 3px double var(--arena-edge);
+  background: linear-gradient(125deg, var(--accent-soft), transparent 62%), var(--ink-raised);
+}
+.arena-scene__copy::after {
+  position: absolute;
+  inset: .45rem;
+  border: 1px solid var(--engraving);
+  pointer-events: none;
+  content: "";
+}
+.arena-scene__focus {
+  color: var(--accent);
+  font: 600 clamp(.64rem, .85vw, .77rem)/1.5 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .095em;
+}
+.arena-scene__copy h3 {
+  margin: .55rem 0 .7rem;
+  font: 600 clamp(3rem, 5.4vw, 5.5rem)/.92 var(--chapter-face);
+  letter-spacing: -.06em;
+}
+.arena-scene__description {
+  max-width: 33ch;
+  color: var(--fg-muted);
+  font: 400 clamp(.92rem, 1.12vw, 1.025rem)/1.55 var(--font-sans);
+}
+.arena-scene__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .65rem;
+  margin-top: clamp(1rem, 1.9vw, 1.65rem);
+}
+.arena-scene__actions .site-button { min-height: 2.75rem; }
+.arena-scene__actions .site-button--ghost { padding-inline: .25rem; text-decoration: underline; text-underline-offset: .23em; }
+
+.arena-scene__motion {
+  position: absolute;
+  z-index: 2;
+  left: .9rem;
+  bottom: .8rem;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .45rem;
+  padding: .45rem .74rem;
+  color: #ffedd7;
+  background: #1a1110ed;
+  border: 1px solid #e5bc83a1;
+  font: 600 .74rem/1.25 var(--font-sans);
+  cursor: pointer;
+}
+.arena-scene__motion span { color: #ffd098; font-size: 1.3rem; line-height: 1; }
+.arena-scene__motion:hover { background: #41281f; }
+.arena-scene__motion:focus-visible { outline-color: #ffdfa1; }
+
+.arena-scene__gate { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.arena-scene__gate i {
+  display: none;
+  position: absolute;
+  inset: 0 50% 0 0;
+  background-image: url("/art/arena-gate.webp");
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  background-position: left center;
+}
+.arena-scene__gate i + i { inset: 0 0 0 50%; background-position: right center; }
+
+.arena-echo, .arena-blade, .arena-cursor { opacity: 0; }
+.arena-echo--out {
+  clip-path: polygon(7% 28%, 21% 28%, 30% 32%, 34% 40%, 34% 35%, 37% 34%, 39.4% 38.4%, 38.2% 44.6%, 42% 48.6%, 50.4% 48.2%, 49% 53.8%, 41% 54%, 34% 56%, 42% 57.5%, 47% 76.8%, 43% 76%, 39% 64%, 32% 68%, 25% 72.5%, 17% 68%, 21% 57%, 3% 60.5%, 17% 51%, 14% 47%, 22% 39%, 31% 39%);
+}
+.arena-echo--back {
+  clip-path: polygon(55.6% 49.8%, 68.8% 47%, 69.8% 43%, 72% 41.8%, 75% 45%, 94% 35%, 90% 42%, 98% 40%, 84% 51%, 90% 58%, 99% 49%, 96% 61%, 86% 67%, 75% 66%, 71% 73%, 65% 75%, 72% 61%, 70% 54%, 58% 55.5%);
+}
+.arena-blade {
+  position: absolute;
+  top: 52%;
+  left: 31%;
+  width: 45%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #c5543d, #ffdf9b 68%, transparent);
+  transform: rotate(-5deg);
+  transform-origin: 0 50%;
+}
+.arena-note {
+  position: absolute;
+  display: grid;
+  width: 6.5%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid #ffe7ef;
+  border-radius: 50%;
+  background: #82215dc9;
+  box-shadow: 0 0 0 1px #280b28;
+  color: white;
+  font: 650 clamp(.72rem, 2.2cqw, 1.05rem)/1 var(--font-sans);
+  font-style: normal;
+  translate: -50% -50%;
+}
+.arena-note:nth-child(1) { left: 30%; top: 62%; --beat: 0ms; }
+.arena-note:nth-child(2) { left: 42%; top: 42%; --beat: 310ms; }
+.arena-note:nth-child(3) { left: 56%; top: 62%; --beat: 620ms; }
+.arena-note::before {
+  position: absolute;
+  inset: -2px;
+  border: 1.5px solid #ffb7df;
+  border-radius: 50%;
+  opacity: 0;
+  content: "";
+}
+.arena-cursor {
+  position: absolute; left: 30%; top: 62%; width: 1.7%; aspect-ratio: 1;
+  border-radius: 50%; background: #fff6ce; box-shadow: 0 0 .7rem #ff96bd;
+  translate: -50% -50%;
+}
+
+@media (max-width: 54rem) {
+  .arena-scene { grid-template-columns: 1fr; min-height: 0; }
+  .arena-scene__field { aspect-ratio: 2; }
+  .arena-scene__copy { border-left: 0; border-top: 3px double var(--arena-edge); }
+  .arena-scene__description { max-width: 49ch; }
+}
+@media (max-width: 37rem) {
+  .game-arena__header { gap: .75rem; }
+  .arena-scene { scroll-margin-top: 8rem; }
+  .arena-picks { width: 100%; }
+  .arena-picks a { flex: 1; }
+  .arena-scene__field { aspect-ratio: 1.62; }
+  .arena-scene__copy { padding: 1.35rem 1.25rem; }
+  .arena-scene__copy h3 { margin-block: .35rem .5rem; }
+  .arena-scene__motion { left: .68rem; bottom: .55rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-arena[data-chronicle="entered"] .arena-scene__gate i {
+    display: block;
+    animation: arena-gate-opens 720ms cubic-bezier(.32,.06,.21,1) both;
+  }
+  .arena-scene__gate i:first-child { --open: -101%; }
+  .arena-scene__gate i:last-child { --open: 101%; }
+  .game-arena[data-chronicle="entered"] .arena-take { --lead: 550ms; }
+  .game-arena[data-chronicle="entered"] .arena-take[data-replay] { --lead: 0ms; }
+  .game-arena[data-chronicle="entered"] .arena-echo {
+    animation: arena-shadow-cross 740ms var(--lead) cubic-bezier(.24,.72,.25,1) both;
+  }
+  .arena-echo--out { --travel: 39%; --rise: -3%; }
+  .arena-echo--back { --travel: -39%; --rise: 3%; }
+  .game-arena[data-chronicle="entered"] .arena-blade { animation: arena-steel 460ms calc(var(--lead) + 70ms) ease-out both; }
+  .game-arena[data-chronicle="entered"] .arena-note::before {
+    animation: arena-approach 620ms calc(var(--lead) + var(--beat)) ease-out both;
+  }
+  .game-arena[data-chronicle="entered"] .arena-note {
+    animation: arena-hit 330ms calc(var(--lead) + var(--beat) + 550ms) ease-out;
+  }
+  .game-arena[data-chronicle="entered"] .arena-cursor {
+    animation: arena-trace 1040ms calc(var(--lead) + 500ms) linear both;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .arena-scene__motion { display: none; } }
+
+@keyframes arena-gate-opens {
+  0%, 12% { transform: translateX(0); }
+  100% { transform: translateX(var(--open)); }
+}
+@keyframes arena-shadow-cross {
+  0% { opacity: 0; transform: translate(0, 0); }
+  14% { opacity: .95; }
+  52%, 68% { opacity: .82; transform: translate(var(--travel), var(--rise)); }
+  100% { opacity: 0; transform: translate(var(--travel), var(--rise)); }
+}
+@keyframes arena-steel {
+  0% { opacity: 0; transform: rotate(-5deg) scaleX(.05); }
+  32% { opacity: 1; }
+  65%, 100% { transform: rotate(-5deg) scaleX(1); }
+  100% { opacity: 0; }
+}
+@keyframes arena-approach {
+  0% { opacity: 0; transform: scale(2.6); }
+  18% { opacity: .95; }
+  92% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.97); }
+}
+@keyframes arena-hit { 35% { transform: scale(1.16); background: #bd508f; } }
+@keyframes arena-trace {
+  0% { opacity: 0; }
+  8%, 13% { opacity: 1; transform: translate(0, 0); }
+  40%, 43% { transform: translate(706%, -588%); }
+  70%, 86% { opacity: 1; transform: translate(1529%, 0); }
+  100% { opacity: 0; transform: translate(1529%, 0); }
+}

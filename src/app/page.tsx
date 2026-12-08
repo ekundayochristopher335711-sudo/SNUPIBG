@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { Arena } from "@/components/arena";
 import { BiographyScroll } from "@/components/biography-scroll";
 import { HeroMotion } from "@/components/hero-motion";
 import { HeroSigil } from "@/components/hero-sigil";
@@ -8,7 +9,7 @@ import { ReplayLibrary } from "@/components/replay-video";
 import { ButtonLink, JsonLd } from "@/components/ui";
 import InkRidges from "@/components/ui/ink-ridges";
 import { WatchScreen } from "@/components/watch-screen";
-import { games, offStream, replays, valleyBook } from "@/content/gaming";
+import { offStream, replays, valleyBook } from "@/content/gaming";
 import { channels, site } from "@/content/site";
 import { homePageGraph } from "@/lib/schema";
 
@@ -34,37 +35,7 @@ export default function HomePage() {
       <BiographyScroll />
       <WatchScreen />
 
-      <section id="arena" className="shell home-section gate-arena" aria-labelledby="arena-title">
-        <header className="arena-gate">
-          <div className="arena-gate__sign">
-            <span className="arena-gate__sun" aria-hidden="true" />
-            <h2 id="arena-title">The Arena</h2>
-            <nav aria-label="Choose a game">
-              {games.map((game) => <a key={game.slug} href={"#" + game.slug}>{game.name}</a>)}
-            </nav>
-          </div>
-        </header>
-        <div className="arena-grid">
-          {games.map((game) => (
-            <article key={game.slug} id={game.slug} className="arena-tile">
-              <Image src={game.image} alt="" fill sizes="(min-width: 48rem) 47vw, 95vw" className="object-cover arena-tile__image" />
-              <div className="arena-tile__body">
-                <p>{game.name} · {game.focus}</p>
-                <h3>{game.title}</h3>
-                <p className="arena-tile__description">{game.description}</p>
-                <div className="arena-tile__actions">
-                  <ButtonLink href={game.href} external={game.external} variant="outline">{game.action}</ButtonLink>
-                  {game.slug === "league-of-legends" && (
-                    <a className="arena-tile__clip-link" href={`${channels.twitch}/clips`} target="_blank" rel="noreferrer">
-                      Twitch clips <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <Arena />
 
       <section id="highlights" aria-labelledby="replays-title" className="shell home-section">
         <div className="stream-section__heading section-rail" data-chronicle="">

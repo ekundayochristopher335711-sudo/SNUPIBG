@@ -83,6 +83,22 @@ function fragmentScene(width: number, height: number, palette: Theme) {
     position(screen, panelBounds);
   }
 
+  // Reuse the selected Arena print and its colour panel without copying any
+  // moving silhouettes, controls, or the inactive game into the tear.
+  const arena = document.querySelector<HTMLElement>(".arena-scene:not([hidden])");
+  const field = arena?.querySelector<HTMLElement>(".arena-scene__field");
+  const copy = arena?.querySelector<HTMLElement>(".arena-scene__copy");
+  for (const surface of [field, copy]) {
+    if (!surface) continue;
+    const bounds = surface.getBoundingClientRect();
+    if (!visible(bounds)) continue;
+    const layer = document.createElement("span");
+    layer.style.background = surface === field
+      ? `${getComputedStyle(surface).getPropertyValue("--arena-art")} center / cover no-repeat`
+      : getComputedStyle(surface).background;
+    position(layer, bounds);
+  }
+
   const scroll = document.querySelector<HTMLElement>(".bio-scroll");
   const scrollBounds = scroll?.getBoundingClientRect();
   if (scroll && scrollBounds && visible(scrollBounds)) {
@@ -94,7 +110,7 @@ function fragmentScene(width: number, height: number, palette: Theme) {
 
   const heroName = document.querySelector<HTMLElement>(".sigil__stage");
   const text = document.querySelectorAll<HTMLElement>(
-    "main h1, main h2, .stream-hero__games, .stream-hero__lede, .stream-hero__actions .site-button, .watch-screen__panel p",
+    "main h1, main h2, .stream-hero__games, .stream-hero__lede, .stream-hero__actions .site-button, .watch-screen__panel p, .arena-scene h3, .arena-scene__focus, .arena-scene__description, .arena-scene__actions .site-button",
   );
   for (const source of [heroName, ...text]) {
     if (!source) continue;
