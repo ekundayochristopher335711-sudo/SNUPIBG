@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-label="SNUPI_BG">
- <rect width="64" height="64" rx="12" fill="#211511"/>
- <circle cx="32" cy="32" r="27" fill="#e4ae62"/>
- <circle cx="28" cy="34" r="22" fill="#411c18"/>
- <path fill="#ffe2a8" d="M19 16h30l-5 7H24l-3 5h18l5 5-10 15H10l5-7h16l4-6H17l-4-5z"/>
- <path fill="#d56545" d="M39 44h13l-4 6H35z"/>
-</svg>

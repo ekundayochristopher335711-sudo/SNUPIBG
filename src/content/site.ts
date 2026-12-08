@@ -18,6 +18,7 @@ export const channels = {
   youtube: "https://www.youtube.com/@snupi_bg",
   discord: "https://discord.com/invite/3rDSubTXZq",
   instagram: "https://www.instagram.com/snupi_bg/",
+  linkedin: "https://www.linkedin.com/in/pascal-stamatov/",
 } as const;
 
 export const channelDirectory = {
@@ -25,6 +26,7 @@ export const channelDirectory = {
   kick: { name: "Kick", detail: "Streams and past broadcasts", href: channels.kick },
   youtube: { name: "YouTube", detail: "osu! runs and gameplay uploads", href: channels.youtube },
   discord: { name: "Discord", detail: "Chat between streams", href: channels.discord },
+  linkedin: { name: "LinkedIn", detail: "Pascal’s professional profile", href: channels.linkedin },
   instagram: { name: "Instagram", detail: "Updates off-stream", href: channels.instagram },
 } as const;
 

@@ -31,7 +31,7 @@ export default function CommunityPage() {
         </section>
         <section aria-labelledby="community-social">
           <h2 id="community-social" className="section-title mb-4">Keep in touch</h2>
-          <ChannelLinks channels={["discord", "instagram"]} />
+          <ChannelLinks channels={["discord", "instagram", "linkedin"]} />
         </section>
       </div>
     </section>

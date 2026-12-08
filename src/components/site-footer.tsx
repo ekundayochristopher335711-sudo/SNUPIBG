@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-import { channelDirectory, nav, site } from "@/content/site";
+import { channelDirectory, nav, site, streamChannels } from "@/content/site";
 
 import { SnupiLogo } from "./brand";
 import { LocalTime } from "./local-time";
 
-import { Skyline } from "./skyline";
+import Image from "next/image";
 import { ChannelMark } from "./channel-mark";
 
 function MinionPatrol() {
@@ -36,10 +36,10 @@ export function SiteFooter() {
           </ul>
         </nav>
         <div className="footer-channels"><h2 className="footer-label">Find Snupi</h2><ul aria-label="Channels">
-          {(Object.keys(channelDirectory) as (keyof typeof channelDirectory)[]).map((platform) => <li key={platform}><a aria-label={channelDirectory[platform].name + " (opens in a new tab)"} title={channelDirectory[platform].name} href={channelDirectory[platform].href} target="_blank" rel="noreferrer"><ChannelMark platform={platform} /></a></li>)}
+          {([...streamChannels, "discord", "instagram"] as const).map((platform) => <li key={platform}><a aria-label={channelDirectory[platform].name + " (opens in a new tab)"} title={channelDirectory[platform].name} href={channelDirectory[platform].href} target="_blank" rel="noreferrer"><ChannelMark platform={platform} /></a></li>)}
         </ul></div>
       </div>
-      <div className="footer-city"><Skyline seed={27} className="footer-city__art" /><MinionPatrol /></div>
+      <div className="footer-city"><Image src="/art/imperial-citadel.webp" alt="" fill sizes="100vw" className="footer-city__art" /><MinionPatrol /></div>
     </footer>
   );
 }

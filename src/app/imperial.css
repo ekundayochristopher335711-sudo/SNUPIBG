@@ -156,11 +156,6 @@
 .site-end .footer-channels a { display:grid; place-items:center; height:2.65rem; width:2.65rem; border:1px solid #a98b69; color:#f2dfbf; }
 .site-end a:hover { color:#ffbe62; }
 .footer-city { position:relative; min-height:clamp(12rem,24vw,22rem); overflow:hidden; background:linear-gradient(#130f10,#211722); }
-.footer-city__art { position:absolute; inset:0; width:100%; height:100%; }
-.footer-city .roof__block,.footer-city .roof__fill { fill:#191718; stroke:#7e746b; stroke-width:1.5; }
-.footer-city .roof__prop { stroke:#b29d86; fill:none; stroke-width:2; }
-.roof__moon { fill:#c0914d; }.roof__moon-dots { fill:none; stroke:#f6d093; }
-.roof__window { fill:#b29355; }.roof__beam { fill:#ffffff06; }.roof__blink { fill:#ef9655; }
-.roof__board { fill:#822f29; stroke:#c6ae85; }.roof__board-text { fill:#ffead0; font:700 14px var(--font-display); }
+.footer-city__art { object-fit:cover; object-position:50% 65%; }
 .footer-city .wardens { inset:12% 1% 0; }
-@media(max-width:40rem){.site-end .site-end__inner {grid-template-columns:1fr} .site-end .footer-channels {justify-self:start} .footer-city__art {width:165%;left:-40%} }
+@media(max-width:40rem){.site-end .site-end__inner {grid-template-columns:1fr} .site-end .footer-channels {justify-self:start} .footer-city__art {object-position:68% 75%} }
