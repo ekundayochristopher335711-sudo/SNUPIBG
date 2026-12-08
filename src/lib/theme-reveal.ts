@@ -144,7 +144,10 @@ function makeBookCuts(theme: Theme, width: number, height: number) {
     const leaf = document.createElement("div");
     leaf.className = "theme-book-cut__leaf";
     leaf.dataset.leaf = side;
-    leaf.append(side === "upper" ? scene.cloneNode(true) : scene);
+    const paper = document.createElement("div");
+    paper.className = "theme-book-cut__paper";
+    paper.append(side === "upper" ? scene.cloneNode(true) : scene);
+    leaf.append(paper);
     overlay.append(leaf);
   }
 

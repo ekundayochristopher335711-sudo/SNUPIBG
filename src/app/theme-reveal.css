@@ -41,10 +41,8 @@ html[data-sword-transition="dark"] .theme-book-cut {
   position: absolute;
   inset: 0 0 auto;
   height: var(--paper-upper-height);
-  overflow: hidden;
-  contain: layout paint;
   transform-origin: var(--book-cut-x) var(--paper-upper-pivot);
-  clip-path: var(--upper-paper);
+  will-change: transform, opacity;
   animation: book-upper-tear var(--book-cut-duration) cubic-bezier(.24,.71,.34,1) both;
 }
 
@@ -52,9 +50,19 @@ html[data-sword-transition="dark"] .theme-book-cut {
   inset: var(--paper-lower-start) 0 0;
   height: auto;
   transform-origin: var(--book-cut-x) var(--paper-lower-pivot);
-  clip-path: var(--lower-paper);
   animation-name: book-lower-tear;
 }
+
+/* Clip the artwork once inside the independently moving layers. */
+.theme-book-cut__paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: layout paint;
+  clip-path: var(--upper-paper);
+}
+
+.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__paper { clip-path: var(--lower-paper); }
 
 .theme-book-cut__scene {
   position: absolute;
@@ -111,7 +119,7 @@ html[data-sword-transition="dark"] .theme-book-cut {
 .theme-book-cut__ink { overflow-wrap: break-word; }
 .theme-book-cut__button { display: grid; place-items: center; }
 
-.theme-book-cut__leaf::after {
+.theme-book-cut__paper::after {
   position: absolute;
   inset: 0;
   clip-path: var(--upper-fibers);
@@ -119,7 +127,7 @@ html[data-sword-transition="dark"] .theme-book-cut {
   content: "";
 }
 
-.theme-book-cut__leaf[data-leaf="lower"]::after {
+.theme-book-cut__leaf[data-leaf="lower"] .theme-book-cut__paper::after {
   clip-path: var(--lower-fibers);
   background: linear-gradient(107deg, var(--paper-edge), #f7e1b4 43%, var(--paper-shadow) 67%, var(--paper-edge));
 }
