@@ -5,21 +5,13 @@ import { usePathname } from "next/navigation";
 import { selectLanguage, type Language } from "@/components/language";
 import { setSound, sfx } from "@/lib/sound";
 
-const SEEN = "snupi-entrance-v1";
+const SEEN = "snupi-entrance-v2";
 type Stage = "language" | "sound" | "opening" | "done";
 
-function Guardian({ side, selected, onClick }: { side: Language; selected: boolean; onClick: () => void }) {
+function Guardian({ side, onClick }: { side: Language; onClick: () => void }) {
   const bg = side === "bg";
   return (
-    <button type="button" className={`entrance__guardian entrance__guardian--${side}${selected ? " is-selected" : ""}`} onClick={onClick} lang={bg ? "bg" : "en"}>
-      <span className="entrance__guardian-art" aria-hidden="true">
-        <span className="entrance__guardian-halo" />
-        <span className="entrance__guardian-spear" />
-        <span className="entrance__guardian-head" />
-        <span className="entrance__guardian-mask" />
-        <span className="entrance__guardian-body" />
-        <span className="entrance__guardian-cloak" />
-      </span>
+    <button type="button" className={`entrance__guardian entrance__guardian--${side}`} onClick={onClick} lang={bg ? "bg" : "en"}>
       <span className="entrance__guardian-name">{bg ? "Български" : "English"}</span>
       <span className="entrance__guardian-greeting">{bg ? "Добре дошъл, пътнико" : "Welcome, traveler"}</span>
     </button>
@@ -77,33 +69,26 @@ export function Entrance() {
   const bg = language === "bg";
   return (
     <div className={`entrance entrance--${stage}`} role="dialog" aria-modal="true" aria-label="Welcome to SNUPI_BG" data-entrance>
-      <div className="entrance__landscape" aria-hidden="true" />
+      <div className="entrance__scene entrance__scene--left" aria-hidden="true" />
+      <div className="entrance__scene entrance__scene--right" aria-hidden="true" />
       <div className="entrance__veil" aria-hidden="true" />
-      <div className="entrance__gate" aria-hidden="true">
-        <span className="entrance__gate-top" />
-        <span className="entrance__gate-left"><i /></span>
-        <span className="entrance__gate-right"><i /></span>
-        <span className="entrance__gate-seal">✥</span>
-      </div>
       <div className="entrance__content">
         <div className="entrance__eyebrow"><span /> SNUPI_BG <span /> THE IMPERIAL GATE <span /></div>
-        <h1>{stage === "language" ? "The gate awaits you." : stage === "sound" ? (bg ? "Портата те познава." : "The gate knows your voice.") : bg ? "Портите се отварят." : "The gates are opening."}</h1>
-        <p className="entrance__prompt">{stage === "language" ? "Two guardians stand watch. Choose the language of your journey." : bg ? "Как искаш да влезеш?" : "How would you like to enter?"}</p>
+        <h1>{stage === "language" ? "The gate awaits you." : stage === "sound" ? (bg ? "Добре дошъл, пътнико." : "Welcome, traveler.") : bg ? "Портите се отварят." : "The gates are opening."}</h1>
+        <p className="entrance__prompt">{stage === "language" ? "Choose a guardian. Your journey begins in their language." : bg ? "Как искаш да влезеш?" : "How would you like to enter?"}</p>
         <div className="entrance__choices" aria-live="polite">
-          {stage === "language" ? (
-            <><Guardian side="en" selected={false} onClick={() => chooseLanguage("en")} /><Guardian side="bg" selected={false} onClick={() => chooseLanguage("bg")} /></>
-          ) : (
-            <>
-              <Guardian side="en" selected={language === "en"} onClick={() => chooseLanguage("en")} />
-              <div className="entrance__sound-choice">
-                <p>{bg ? "Искаш ли звук по време на пътешествието?" : "Let the courtyard sound accompany you?"}</p>
-                <button type="button" className="entrance__enter" onClick={() => enter(true)} disabled={stage === "opening"}>{bg ? "Влез със звук" : "Enter with sound"} <span aria-hidden="true">↗</span></button>
-                <button type="button" className="entrance__quiet" onClick={() => enter(false)} disabled={stage === "opening"}>{bg ? "Влез тихо" : "Enter quietly"}</button>
-                <small>{bg ? "Можеш да промениш това по-късно." : "You can change this at any time."}</small>
-              </div>
-              <Guardian side="bg" selected={language === "bg"} onClick={() => chooseLanguage("bg")} />
-            </>
-          )}
+          {stage === "language" ? <>
+            <Guardian side="en" onClick={() => chooseLanguage("en")} />
+            <Guardian side="bg" onClick={() => chooseLanguage("bg")} />
+          </> : <div className="entrance__sound-choice">
+            <p>{bg ? "Искаш ли звук по време на пътешествието?" : "Let the courtyard sound accompany you?"}</p>
+            <div className="entrance__sound-actions">
+              <button type="button" className="entrance__enter" onClick={() => enter(true)} disabled={stage === "opening"}>{bg ? "Влез със звук" : "Enter with sound"} <span aria-hidden="true">↗</span></button>
+              <button type="button" className="entrance__quiet" onClick={() => enter(false)} disabled={stage === "opening"}>{bg ? "Влез тихо" : "Enter quietly"}</button>
+            </div>
+            <small>{bg ? "Можеш да промениш това по-късно." : "You can change this at any time."}</small>
+            <button type="button" className="entrance__back" onClick={() => setStage("language")} disabled={stage === "opening"}>{bg ? "← Смени езика" : "← Change language"}</button>
+          </div>}
         </div>
       </div>
       <button type="button" className="entrance__skip" onClick={skip}>{bg ? "Пропусни интрото" : "Skip intro"} <span aria-hidden="true">→</span></button>
