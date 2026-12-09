@@ -2,6 +2,7 @@ import { LanguageProvider, Words } from "@/components/language";
 import type { Metadata, Viewport } from "next";
 
 import { ChronicleMotion } from "@/components/chronicle-motion";
+import { Entrance } from "@/components/entrance";
 import { DeferRenderScript } from "@/components/defer-render-script";
 import { MenuScript } from "@/components/menu-script";
 import { SiteAtmosphere } from "@/components/site-atmosphere";
@@ -24,6 +25,7 @@ import "./shadow-chronicle.css";
 import "./site-atmosphere.css";
 import "./theme-reveal.css";
 import "./imperial.css";
+import "./entrance.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -81,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           <Words>Skip to content</Words>
         </a>
+        <Entrance />
         <SiteHeader />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}

@@ -17,7 +17,8 @@ const KEY = "snupi-sound";
 export const SOUND_EVENT = "snupi:sound";
 
 type Pref = "on" | "off";
-let fallbackPref: Pref = "on";
+// A new visitor decides at the entrance; never begin playing before that choice.
+let fallbackPref: Pref = "off";
 
 function read(): Pref {
   try {
