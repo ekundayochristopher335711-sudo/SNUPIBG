@@ -87,7 +87,7 @@ export function Entrance() {
       </div>
       <div className="entrance__content">
         <div className="entrance__eyebrow"><span /> SNUPI_BG <span /> THE IMPERIAL GATE <span /></div>
-        <h1>{stage === "language" ? "The gate awaits you." : bg ? "Портите се отварят." : "The gates are opening."}</h1>
+        <h1>{stage === "language" ? "The gate awaits you." : stage === "sound" ? (bg ? "Портата те познава." : "The gate knows your voice.") : bg ? "Портите се отварят." : "The gates are opening."}</h1>
         <p className="entrance__prompt">{stage === "language" ? "Two guardians stand watch. Choose the language of your journey." : bg ? "Как искаш да влезеш?" : "How would you like to enter?"}</p>
         <div className="entrance__choices" aria-live="polite">
           {stage === "language" ? (
