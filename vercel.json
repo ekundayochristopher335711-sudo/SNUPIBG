@@ -5,8 +5,20 @@
   "buildCommand": "npm run build",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        { "type": "host", "value": "snupibg.vercel.app" },
+        { "type": "header", "key": "sec-fetch-dest", "value": "document" }
+      ],
+      "destination": "https://snupibg.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "snupibg.vercel.app" }],
+      "has": [
+        { "type": "host", "value": "snupibg.vercel.app" },
+        { "type": "header", "key": "sec-fetch-dest", "value": "document" }
+      ],
       "destination": "https://snupibg.com/:path*",
       "permanent": true
     },
