@@ -8,6 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChannelMark } from "@/components/channel-mark";
 import { replays, watchReplay } from "@/content/gaming";
 import { channels } from "@/content/site";
+import { setVideoConsent, useVideoConsent } from "@/lib/privacy";
+import { VideoConsentPrompt } from "@/components/video-consent-prompt";
 
 const featured = replays[0];
 const minimumTwitchWidth = 400;
@@ -94,7 +96,7 @@ function TwitchScreen({ onFallback }: { onFallback: (reason: Fallback) => void }
         channel: "snupi_bg", parent: [window.location.hostname],
         width: "100%", height: "100%", autoplay: true, muted: false,
       });
-      host.querySelector("iframe")?.setAttribute("title", "SNUPI_BG on Twitch");
+      host.querySelector("iframe")?.setAttribute("title", "SNUPIBG on Twitch");
       events = [
         [Player.ONLINE, ready], [Player.PLAYING, ready], [Player.PLAYBACK_BLOCKED, ready],
         [Player.OFFLINE, () => fallback("offline")], [Player.ENDED, () => fallback("offline")],
@@ -127,6 +129,8 @@ const fallbackCopy: Record<Fallback, string> = {
 
 export function WatchScreen() {
   const [mode, setMode] = useState<Mode>("poster");
+  const [pending, setPending] = useState<"twitch" | "replay" | null>(null);
+  const consent = useVideoConsent();
   const [reason, setReason] = useState<Fallback | null>(null);
   const screen = useRef<HTMLDivElement>(null);
   const poster = useRef<HTMLButtonElement>(null);
@@ -138,6 +142,9 @@ export function WatchScreen() {
       poster.current?.focus({ preventScroll: true });
     }
   }, [mode]);
+  useEffect(() => {
+    if (consent !== "allowed" && mode !== "poster") setMode("poster");
+  }, [consent, mode]);
 
   const tuneIn = () => {
     if (screen.current && screen.current.clientWidth < minimumTwitchWidth) return fallback("narrow");
@@ -149,9 +156,24 @@ export function WatchScreen() {
     setMode("replay");
   }
 
+  function requestVideo(next: "twitch" | "replay") {
+    if (consent !== "allowed") { setPending(next); return; }
+    if (next === "twitch") tuneIn();
+    else playReplay();
+  }
+
+  function allowPending() {
+    const next = pending;
+    setVideoConsent("allowed");
+    setPending(null);
+    if (next === "twitch") tuneIn();
+    if (next === "replay") playReplay();
+  }
+
   function closePlayer() {
     returnFocus.current = true;
     setMode("poster");
+    setPending(null);
     setReason(null);
   }
 
@@ -162,6 +184,7 @@ export function WatchScreen() {
           <div>
             <h2 id="watch-title"><Words>The Screening Room</Words></h2>
             <p><Words>Watch Pascal on Twitch or settle in for a saved run.</Words></p>
+            <p className="text-sm text-fg-muted"><Words>Playing a video loads Twitch or YouTube content and may set cookies.</Words></p>
           </div>
           <Link className="watch-screen__archive" href="/replays"><Words>Replay archive</Words> <span aria-hidden="true">→</span></Link>
         </header>
@@ -169,31 +192,32 @@ export function WatchScreen() {
           <div className="watch-screen__housing">
             <div className="watch-screen__viewport" ref={screen}>
               {mode === "poster" && (
-                <button ref={poster} type="button" className="watch-screen__poster" onClick={tuneIn}>
+                <button ref={poster} type="button" className="watch-screen__poster" onClick={() => requestVideo("twitch")}>
                   <span className="watch-screen__play" aria-hidden="true">▶</span>
                   <span><Words>Watch here</Words></span>
                 </button>
               )}
-              {mode === "twitch" && <TwitchScreen onFallback={fallback} />}
-              {mode === "replay" && <iframe
-                className="watch-screen__embed" title={featured.title + " · SNUPI_BG osu! replay"}
+              {mode === "twitch" && consent === "allowed" && <TwitchScreen onFallback={fallback} />}
+              {mode === "replay" && consent === "allowed" && <iframe
+                className="watch-screen__embed" title={featured.title + " · SNUPIBG osu! replay"}
                 src={"https://www.youtube-nocookie.com/embed/" + featured.id + "?autoplay=1&playsinline=1&rel=0"}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 referrerPolicy="strict-origin-when-cross-origin" allowFullScreen
               />}
+              {pending && <VideoConsentPrompt onAllow={allowPending} onCancel={() => setPending(null)} />}
             </div>
             <div className="watch-screen__caption">
-              <span role="status"><Words>{reason ? fallbackCopy[reason] : mode === "twitch" ? "Twitch · SNUPI_BG" : mode === "replay" ? featured.title + " · " + featured.detail : "Twitch and osu! replays"}</Words></span>
+              <span role="status"><Words>{reason ? fallbackCopy[reason] : mode === "twitch" ? "Twitch · SNUPIBG" : mode === "replay" ? featured.title + " · " + featured.detail : "Twitch and osu! replays"}</Words></span>
               {mode !== "poster" && <button type="button" onClick={closePlayer}><Words>Close player</Words></button>}
             </div>
           </div>
           <div className="watch-screen__sources" role="group" aria-label="Choose what to watch">
             <a className="watch-screen__source" href={channels.twitch} target="_blank" rel="noreferrer">
               <span className="watch-screen__platform"><ChannelMark platform="twitch" /></span>
-              <span className="watch-screen__source-copy"><strong>Twitch</strong><small><Words>SNUPI_BG channel</Words></small></span>
+              <span className="watch-screen__source-copy"><strong>Twitch</strong><small><Words>SNUPIBG channel</Words></small></span>
               <span className="watch-screen__source-arrow" aria-hidden="true">↗</span>
             </a>
-            <button className="watch-screen__source" type="button" onClick={playReplay} aria-label={"Play " + featured.title}
+            <button className="watch-screen__source" type="button" onClick={() => requestVideo("replay")} aria-label={"Play " + featured.title}
               aria-pressed={mode === "replay"}>
               <span className="watch-screen__thumbnail"><Image src={featured.image} alt="" width={160} height={90} /><span>{featured.duration}</span></span>
               <span className="watch-screen__source-copy"><strong>{featured.title}</strong><small><Words>{featured.detail}</Words></small></span>

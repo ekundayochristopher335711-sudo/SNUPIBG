@@ -1,7 +1,7 @@
 import { Words } from "@/components/language";
 /*
  * A night skyline for film scenes: blocks with lit windows, a water tower, an
- * antenna on the tallest and a SNUPI_BG billboard. Generated on the server
+ * antenna on the tallest and a SNUPIBG billboard. Generated on the server
  * from a seed, so each scene has its own city and it is the same on every visit.
  * Decorative; styled by the .roof__* rules in globals.css.
  */
@@ -80,7 +80,7 @@ export function Skyline({ seed, className, moon = true }: { seed: number; classN
         <path d="M-30 0 V-14 M30 0 V-14" className="roof__prop" />
         <rect x="-52" y="-44" width="104" height="30" className="roof__board" />
         <text x="0" y="-23" textAnchor="middle" className="roof__board-text">
-          <Words>SNUPI_BG</Words>
+          <Words>SNUPIBG</Words>
         </text>
       </g>
     </svg>

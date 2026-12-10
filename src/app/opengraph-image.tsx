@@ -6,6 +6,7 @@ import { OgFrame, ogArtwork, ogFonts, ogLogo, ogSize } from "@/lib/og";
 export const alt = `${site.brand} — ${site.role}`;
 export const size = ogSize;
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 export default async function OpengraphImage() {
   const [logo, artwork] = await Promise.all([ogLogo(), ogArtwork()]);

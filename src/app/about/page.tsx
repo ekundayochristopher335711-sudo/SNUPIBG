@@ -11,7 +11,7 @@ import { profilePageGraph } from "@/lib/schema";
 export const metadata = pageMetadata({
   path: "/about",
   title: "About",
-  description: "Meet Pascal Stamatov, the creator behind SNUPI_BG, and explore his gaming, book, and independent research.",
+  description: "Meet Pascal Stamatov, the creator behind SNUPIBG, and explore his gaming, book, and independent research.",
 });
 
 export default function AboutPage() {
@@ -22,7 +22,7 @@ export default function AboutPage() {
         <Image src="/art/crest.webp" alt="" width={96} height={96} className="about-intro__crest" />
         <h1 className="page-title about-intro__title"><Words>About Snupi</Words></h1>
         <p className="about-intro__byline">{site.name} · <Words>{site.location}</Words></p>
-        <p className="about-intro__handle"><Words>Streaming as SNUPI_BG.</Words></p>
+        <p className="about-intro__handle"><Words>Streaming as SNUPIBG.</Words></p>
         <div className="about-intro__copy">
           <p><Words>On the Rift I’m a mid laner who lives in Zed’s shadows. Mark, swap, return, gone. Ahri and Fizz are there when the shadows aren’t enough. In osu!standard I chase full combos on Double Time and Hard Rock, one jump at a time, and the best runs end up in the replay archive.</Words></p>
           <p><Words>When the stream ends, the other work begins. The Valley of the Roses starts in Sofia and ends beyond the stars, mixing my own life with hard science and cosmic horror. Behind it is Pascal’s Relativity, my independent study and interactive simulation of a universe living inside a black hole. You can read the theory or play with it.</Words></p>

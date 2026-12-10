@@ -2,7 +2,7 @@
   "name": "snupi-bg",
   "version": "2.0.0",
   "private": true,
-  "description": "SNUPI_BG's creator website for gaming, independent research, and community.",
+  "description": "SNUPIBG's creator website for gaming, independent research, and community.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

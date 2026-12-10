@@ -226,16 +226,6 @@
     top: 1rem;
   }
 
-  .monogram .monogram-bar {
-    transition: transform 0.5s var(--ease-out-expo);
-  }
-
-  a:hover .monogram .monogram-bar,
-  a:focus-visible .monogram .monogram-bar {
-    transform: translateX(2.5px);
-  }
-
-
 }
 
 /* ------------------------------------------------------------------ */

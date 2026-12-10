@@ -1,21 +1,38 @@
-# SNUPI_BG
+# SNUPIBG
 
-A creator website for Pascal Stamatov, combining SNUPI_BG gaming and community with Pascal’s Relativity and his book.
+This is Pascal Stamatov’s creator site for SNUPIBG. It brings together his streams, replay videos, book, research, and community links.
 
-## Run locally
+## Run the site
+
+Install Node.js 20.9 or newer, then run:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-The default preview is at http://localhost:3000. Run `npm run lint`, `npm run typecheck`, and `npm run build` to check the production site.
+Open <http://localhost:3000> in your browser.
 
-| Location | What it controls |
-| --- | --- |
-| `src/content/site.ts` | Creator profile, channel links, and navigation |
-| `src/content/gaming.ts` | Games, replays, book, and research links |
-| `public/art/` | SNUPI_BG’s artwork and gameplay posters |
-| `src/app/gaming.css` | Site layout, hero animation, and theme transition |
+## Publish on Cloudflare Pages
 
-Set `NEXT_PUBLIC_SITE_URL` to the site's public origin when deploying. Metadata, the sitemap, and the canonical links use this value.
+The site is exported as static files, so it does not need a server. Build it before uploading:
+
+```powershell
+  $env:NEXT_PUBLIC_SITE_URL = "https://snupibg.com"
+npm run build
+Compress-Archive -Path out\* -DestinationPath SNUPIBG-Cloudflare-Pages.zip -Force
+```
+
+If your Pages address is different, replace the URL before building. The archive contains the contents of `out`, ready for a Cloudflare Pages drag-and-drop deployment. In Cloudflare, choose **Workers & Pages → Create application → Drag and drop your files**.
+
+## Where to make changes
+
+- `src/content/site.ts` holds the profile, navigation, and channel links.
+- `src/content/gaming.ts` holds the games, replays, and off-stream links.
+- `src/app/` contains the pages and site-wide styles.
+- `src/components/` contains reusable page sections and interactions.
+- `public/art/` contains the artwork used on the site.
+- `public/slice.js` powers the footer mini-game and contact shortcuts.
+- `public/teaser.js` adds the Pascal’s Relativity video teaser to the home page.
+
+Set `NEXT_PUBLIC_SITE_URL` to the public site address before building. The canonical links and sitemap use this value.

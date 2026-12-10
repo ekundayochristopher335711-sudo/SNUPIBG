@@ -162,6 +162,10 @@
 .site-end .footer-channels ul { gap:.35rem; }
 .site-end .footer-channels a { display:grid; place-items:center; height:2.65rem; width:2.65rem; border:1px solid #a98b69; color:#f2dfbf; }
 .site-end a:hover { color:#ffbe62; }
+.site-end .snupi-mail-line { color:#e8d4bb; }
+.site-end .snupi-mail-line a { color:#ffd394; text-decoration:underline; text-underline-offset:.18em; }
+.site-end .snupi-mail-line a:hover,.site-end .snupi-mail-line a:focus-visible { color:#fff4db; }
+.site-end .footer-privacy { grid-column:1/-1; color:#ccb58f; line-height:1.5; }
 .footer-city { position:relative; min-height:clamp(12rem,24vw,22rem); overflow:hidden; }
 .site-end::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg,#170e10d9 0%,#170e1099 29%,#170e1010 66%); }
 .footer-city__art { z-index:-2; object-fit:cover; object-position:50% 65%; }

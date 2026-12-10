@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   path: "/replays",
   title: "Replays",
-  description: "Watch SNUPI_BG’s osu! runs, from Double Time full combos to Hard Rock scores.",
+  description: "Watch SNUPIBG’s osu! runs, from Double Time full combos to Hard Rock scores.",
 });
 
 export default function ReplaysPage() {

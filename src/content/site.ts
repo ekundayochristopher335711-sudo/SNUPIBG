@@ -1,14 +1,14 @@
-﻿import type { StaticImageData } from "next/image";
+import type { StaticImageData } from "next/image";
 
 export const site = {
   name: "Pascal Stamatov",
-  brand: "SNUPI_BG",
+  brand: "SNUPIBG",
   role: "Creator, streamer, and independent researcher",
-  description: "Pascal Stamatov streams League of Legends and osu! as SNUPI_BG, writes fiction, and develops Pascal’s Relativity in Sofia, Bulgaria.",
+  description: "Pascal Stamatov streams League of Legends and osu! as SNUPIBG, writes fiction, and develops Pascal’s Relativity in Sofia, Bulgaria.",
   location: "Sofia, Bulgaria",
   timeZone: "Europe/Sofia",
   locale: "en_BG",
-  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://snupibg.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://snupibg.com",
   portrait: null as { image: StaticImageData; alt: string; focus: string } | null,
 } as const;
 

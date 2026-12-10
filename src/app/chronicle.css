@@ -270,6 +270,7 @@
 }
 
 .replay-viewer__media {
+  position: relative;
   min-width: 0;
   border: 1px solid var(--engraving);
   background: var(--ink-sunken);
@@ -514,4 +515,8 @@
 .about-intro__signoff {
   color: var(--accent);
   font: 700 clamp(1.25rem, 3vw, 1.65rem)/1.35 var(--chapter-face);
+}
+
+@media (max-width: 640px) {
+  .about-intro__copy { text-align: center; }
 }

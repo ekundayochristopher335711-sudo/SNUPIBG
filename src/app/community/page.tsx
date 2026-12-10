@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   path: "/community",
   title: "Community",
-  description: "Find SNUPI_BG on Discord, Twitch, Kick, YouTube and Instagram.",
+  description: "Find SNUPIBG on Discord, Twitch, Kick, YouTube and Instagram.",
 });
 
 export default function CommunityPage() {

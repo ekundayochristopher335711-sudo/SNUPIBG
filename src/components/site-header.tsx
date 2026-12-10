@@ -52,7 +52,7 @@ export function SiteHeader() {
           <SnupiLogo size={34} />
         </Link>
         <button type="button" data-menu-open aria-label="Open directory" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" className="scroll-dock__directory">
-          <span className="dock-reading-label"><Words>Directory</Words></span><span className="dock-landing-label"><Words>Explore SNUPI_BG</Words></span>
+          <span className="dock-reading-label"><Words>Directory</Words></span><span className="dock-landing-label"><Words>Explore SNUPIBG</Words></span>
           <svg viewBox="0 0 22 18" width="20" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M2 4h18M7 9h13M2 14h18" /></svg>
         </button>
         <div className="masthead__tools">

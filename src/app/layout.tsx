@@ -1,7 +1,10 @@
 import { LanguageProvider, Words } from "@/components/language";
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 
 import { ChronicleMotion } from "@/components/chronicle-motion";
+import { EntryGate } from "@/components/entry-gate";
+import { PrivacyChoices } from "@/components/privacy-choices";
 import { DeferRenderScript } from "@/components/defer-render-script";
 import { MenuScript } from "@/components/menu-script";
 import { SiteAtmosphere } from "@/components/site-atmosphere";
@@ -24,6 +27,8 @@ import "./shadow-chronicle.css";
 import "./site-atmosphere.css";
 import "./theme-reveal.css";
 import "./imperial.css";
+import "./entry-gate.css";
+import "./privacy.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -75,6 +80,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh">
         <LanguageProvider>
+        <EntryGate />
+        <div id="site-shell">
         <SiteAtmosphere />
         {/* The site-wide WebSite and Person entities; pages refer to them by @id. */}
         <JsonLd data={siteGraph()} />
@@ -87,10 +94,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <SiteFooter />
         <SiteToast />
+        <PrivacyChoices />
         <ChronicleMotion />
         <OffscreenPause />
         <ShadowStrike />
+        </div>
         </LanguageProvider>
+        <Script src="/slice.js?v=4" strategy="afterInteractive" />
+        <Script src="/teaser.js?v=2" strategy="afterInteractive" />
       </body>
     </html>
   );

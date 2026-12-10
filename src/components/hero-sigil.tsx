@@ -56,7 +56,7 @@ export function HeroSigil() {
           <span className="sr-only sigil__open-label"><Words>Reveal channels</Words></span>
           <span className="sigil__close-label"><Words>Restore name</Words></span>
         </summary>
-        <nav className="sigil__channels" aria-label="SNUPI_BG channels">
+        <nav className="sigil__channels" aria-label="SNUPIBG channels">
           {platforms.map((platform) => (
             <a key={platform} href={channelDirectory[platform].href} target="_blank" rel="noreferrer">
               <ChannelMark platform={platform} />

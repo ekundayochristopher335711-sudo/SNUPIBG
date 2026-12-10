@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { watchReplay, type Replay } from "@/content/gaming";
+import { setVideoConsent, useVideoConsent } from "@/lib/privacy";
+import { VideoConsentPrompt } from "@/components/video-consent-prompt";
 
 function subscribeToHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -23,6 +25,8 @@ const noSubscription = () => () => {};
 
 function ReplayPlayer({ replay, panelId, Title }: { replay: Replay; panelId: string; Title: "h2" | "h3" }) {
   const [playing, setPlaying] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const consent = useVideoConsent();
   const frame = useRef<HTMLIFrameElement>(null);
   const launch = useRef<HTMLAnchorElement>(null);
   const hadPlayer = useRef(false);
@@ -34,11 +38,14 @@ function ReplayPlayer({ replay, panelId, Title }: { replay: Replay; panelId: str
     else if (hadPlayer.current) launch.current?.focus({ preventScroll: true });
     hadPlayer.current = playing;
   }, [playing]);
+  useEffect(() => {
+    if (consent !== "allowed" && playing) setPlaying(false);
+  }, [consent, playing]);
 
   return (
     <article id={panelId} className="replay-viewer__panel" aria-labelledby={titleId}>
       <div className="replay-viewer__media">
-        {playing ? (
+        {playing && consent === "allowed" ? (
           <iframe
             ref={frame}
             className="stream-player"
@@ -57,19 +64,22 @@ function ReplayPlayer({ replay, panelId, Title }: { replay: Replay; panelId: str
             onClick={(event) => {
               if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
               event.preventDefault();
-              setPlaying(true);
+              if (consent === "allowed") setPlaying(true);
+              else setAsking(true);
             }}
           >
             <Image src={replay.image} alt="" fill sizes="(min-width: 56rem) 62vw, 94vw" className="object-cover" />
             <span className="stream-player__play" aria-hidden="true"><span className="replay-play-icon" /></span>
           </a>
         )}
+        {asking && <VideoConsentPrompt onAllow={() => { setVideoConsent("allowed"); setAsking(false); setPlaying(true); }} onCancel={() => setAsking(false)} />}
       </div>
       <div className="replay-viewer__caption">
         <div>
           <Title id={titleId}>{replay.title}</Title>
           <p className="replay-viewer__meta"><Words>{replay.detail}</Words> · {replay.duration}</p>
           <p><Words>{replay.description}</Words></p>
+          {!playing && <p className="mt-2 text-sm text-fg-muted"><Words>Playing a replay loads YouTube content and may set cookies.</Words></p>}
         </div>
         <div className="replay-viewer__actions">
           {playing && <button type="button" className="site-button site-button--outline" onClick={() => setPlaying(false)}><Words>Close player</Words></button>}
